@@ -1,0 +1,210 @@
+/*
+ * @xc-wiki/shared-ui — Two-layer Celestial Design System Tokens
+ *
+ * Inspired by the monochrome hairline & corner-frame editorial craft of
+ * Koimsurai/sora-to-ki (AGPL-3.0), adapted for XC.WIKI's dual-celestial system:
+ *   1. Earth · Dawn   (data-celestial="earth" + data-earth-time="dawn")   — Default crisp cold-paper light
+ *   2. Earth · Sunset (data-celestial="earth" + data-earth-time="sunset") — Warm low-blue-light essay reading
+ *   3. Rigel          (data-celestial="rigel")                            — Deep-space graphite dark
+ */
+
+/* Zero-JS native cross-document MPA view transitions */
+@view-transition {
+  navigation: auto;
+}
+
+:root {
+  /* ── Spacing scale (2px/4px grid, rem-based) ── */
+  --space-px: 1px;
+  --space-0-5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-1-5: 0.375rem;
+  --space-2: 0.5rem;
+  --space-2-5: 0.625rem;
+  --space-3: 0.75rem;
+  --space-3-5: 0.875rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* ── Font size scale ── */
+  --fs-10: 0.625rem;
+  --fs-11: 0.6875rem;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-28: 1.75rem;
+  --fs-32: 2rem;
+  --fs-40: 2.5rem;
+  --fs-48: 3rem;
+
+  /* ── Line height & tracking ── */
+  --lh-110: 1.1;
+  --lh-120: 1.2;
+  --lh-140: 1.4;
+  --lh-150: 1.5;
+  --lh-165: 1.65;
+  --lh-185: 1.85;
+
+  --ls-2: 0.02em;
+  --ls-4: 0.04em;
+  --ls-8: 0.08em;
+  --ls-12: 0.12em;
+  --ls-18: 0.18em;
+  --ls-24: 0.24em;
+
+  /* ── Radii & z-index layers ── */
+  --r-2: 0.125rem;
+  --r-6: 0.375rem;
+  --r-full: 9999px;
+
+  --z-chrome: 1100;
+  --z-overlay: 1400;
+  --z-popover: 1500;
+  --z-toast: 1800;
+
+  /* ── Timing & easing ── */
+  --dur-150: 150ms;
+  --dur-200: 200ms;
+  --dur-300: 300ms;
+  --dur-500: 500ms;
+  --easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --easing-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ── Page chrome offsets ── */
+  --page-top: 5.5rem;
+  --page-bottom: 4rem;
+
+  /* ── Typography stacks (ready for cn-font-split unicode-range slices) ── */
+  --serif:
+    "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --sans:
+    "Inter", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei",
+    system-ui, -apple-system, sans-serif;
+  --mono-font:
+    "JetBrains Mono", "Fira Code", "SF Mono", ui-monospace, Consolas, var(--sans), monospace;
+  --latin-display:
+    "Instrument Serif", Georgia, var(--serif);
+
+  /* ── Semantic diff & status tokens ── */
+  --diff-add: #16a34a;
+  --diff-add-bg: rgba(22, 163, 74, 0.09);
+  --diff-del: #dc2626;
+  --diff-del-bg: rgba(220, 38, 38, 0.09);
+
+  /* ── Default Theme: Earth · Dawn (地球 · 清晨) ── */
+  color-scheme: light;
+  --ground: #f8fafc;
+  --ground-rgb: 248, 250, 252;
+  --surface: #ffffff;
+  --surface-rgb: 255, 255, 255;
+  --ink-base: #0f172a;
+  --ink-rgb: 15, 23, 42;
+  --signal: #002fa7;
+  --signal-rgb: 0, 47, 167;
+  --danger: #dc2626;
+
+  --ink: var(--ink-base);
+  --ink-body: rgba(var(--ink-rgb), 0.9);
+  --ink-muted: rgba(var(--ink-rgb), 0.66);
+  --ink-subtle: rgba(var(--ink-rgb), 0.48);
+
+  --line: rgba(var(--ink-rgb), 0.13);
+  --line-strong: rgba(var(--ink-rgb), 0.38);
+  --wash: rgba(var(--ink-rgb), 0.035);
+  --wash-strong: rgba(var(--ink-rgb), 0.08);
+  --signal-wash: rgba(var(--signal-rgb), 0.09);
+  --veil-1: rgba(var(--ground-rgb), 0.65);
+  --veil-2: rgba(var(--ground-rgb), 0.86);
+  --veil-3: rgba(var(--ground-rgb), 0.96);
+
+  /* Four-corner architectural hairline frame (signature motif from sora-to-ki) */
+  --corner-frame:
+    linear-gradient(var(--line-strong), var(--line-strong)) left top / 10px 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) left top / 1px 10px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right top / 10px 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right top / 1px 10px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 10px 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 1px 10px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right bottom / 10px 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) right bottom / 1px 10px no-repeat;
+}
+
+/* ── Reading Sub-theme: Earth · Sunset (地球 · 夕阳) ── */
+:root[data-celestial="earth"][data-earth-time="sunset"] {
+  color-scheme: light;
+  --ground: #fbf7f0;
+  --ground-rgb: 251, 247, 240;
+  --surface: #fffdf9;
+  --surface-rgb: 255, 253, 249;
+  --ink-base: #292524;
+  --ink-rgb: 41, 37, 36;
+  --signal: #c2410c;
+  --signal-rgb: 194, 65, 12;
+  --danger: #b91c1c;
+}
+
+/* ── Celestial Dark Theme: Rigel (参宿七 / β Orionis) ── */
+:root[data-celestial="rigel"] {
+  color-scheme: dark;
+  --ground: #0b0f17;
+  --ground-rgb: 11, 15, 23;
+  --surface: #111827;
+  --surface-rgb: 17, 24, 39;
+  --ink-base: #e2e8f0;
+  --ink-rgb: 226, 232, 240;
+  --signal: #60a5fa;
+  --signal-rgb: 96, 165, 250;
+  --danger: #f87171;
+
+  --ink-body: rgba(var(--ink-rgb), 0.9);
+  --ink-muted: rgba(var(--ink-rgb), 0.68);
+  --ink-subtle: rgba(var(--ink-rgb), 0.5);
+  --line: rgba(var(--ink-rgb), 0.14);
+  --line-strong: rgba(var(--ink-rgb), 0.44);
+  --wash: rgba(var(--ink-rgb), 0.045);
+  --wash-strong: rgba(var(--ink-rgb), 0.1);
+  --signal-wash: rgba(var(--signal-rgb), 0.14);
+
+  --diff-add: #3fb950;
+  --diff-add-bg: rgba(63, 185, 80, 0.12);
+  --diff-del: #f85149;
+  --diff-del-bg: rgba(248, 81, 73, 0.12);
+}
+
+/* Pure CSS visibility gate for the Earth Dawn/Sunset switcher on article pages */
+:root[data-celestial="rigel"] .earth-time-switcher {
+  display: none !important;
+}
+
+/* Smooth theme cross-fade when switching themes interactively */
+html.theme-switching,
+html.theme-switching * {
+  transition-property: color, background-color, border-color, fill, stroke;
+  transition-duration: 360ms;
+  transition-timing-function: var(--easing-standard);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --page-top: 4.75rem;
+    --page-bottom: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching,
+  html.theme-switching * {
+    transition-duration: 0.01ms !important;
+  }
+}

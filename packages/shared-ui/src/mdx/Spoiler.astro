@@ -1,0 +1,52 @@
+---
+interface Props {
+  hint?: string;
+}
+const { hint = '点击揭示隐藏内容' } = Astro.props;
+const id = `spoiler-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<span class="mdx-spoiler-wrap">
+  <input id={id} type="checkbox" class="mdx-spoiler-toggle" />
+  <label for={id} class="mdx-spoiler" title={hint}>
+    <slot />
+  </label>
+</span>
+
+<style>
+  .mdx-spoiler-wrap {
+    display: inline;
+  }
+  .mdx-spoiler-toggle {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .mdx-spoiler {
+    display: inline;
+    cursor: pointer;
+    padding: 0 var(--space-1);
+    border-radius: var(--r-2);
+    background: var(--wash-strong);
+    filter: blur(6px);
+    user-select: none;
+    transition:
+      filter var(--dur-300) ease,
+      background-color var(--dur-300) ease;
+  }
+  .mdx-spoiler:hover {
+    background: var(--signal-wash);
+  }
+  .mdx-spoiler-toggle:checked + .mdx-spoiler {
+    filter: none;
+    background: var(--wash);
+    user-select: text;
+    cursor: text;
+  }
+  .mdx-spoiler-toggle:focus-visible + .mdx-spoiler {
+    outline: 1px solid var(--signal);
+    outline-offset: 2px;
+  }
+</style>

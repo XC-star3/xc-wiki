@@ -1,0 +1,28 @@
+{
+  "name": "@xc-wiki/xc-workbench",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@xc-wiki/toolbar-sdk": "workspace:*",
+    "@xc-wiki/xc-core": "workspace:*",
+    "three": "^0.181.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/three": "^0.181.0",
+    "react": "^19.2.1",
+    "typescript": "^5.9.3"
+  }
+}

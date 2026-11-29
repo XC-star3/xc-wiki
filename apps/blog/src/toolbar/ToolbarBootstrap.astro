@@ -1,0 +1,52 @@
+---
+// Ultra-lightweight Pure MPA bootstrapper (~1 KB vanilla JS).
+// Keeps React, Pagefind client, and XC Robot Workbench completely unloaded on article pages
+// until the visitor presses Ctrl+K / Cmd+K or clicks a toolbar trigger.
+---
+
+<div id="xc-toolbar-portal" data-pagefind-ignore></div>
+
+<script>
+  import type { OpenToolbarDetail } from '@xc-wiki/toolbar-sdk';
+
+  let runtimePromise: Promise<typeof import('./mountToolbar')> | null = null;
+  function loadRuntime() {
+    runtimePromise ??= import('./mountToolbar');
+    return runtimePromise;
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+
+    const cmdkBtn = target.closest<HTMLElement>('[data-cmdk-trigger]');
+    if (cmdkBtn) {
+      event.preventDefault();
+      void loadRuntime().then((mod) => mod.openCommandPalette());
+      return;
+    }
+
+    const toolbarBtn = target.closest<HTMLElement>('[data-toolbar-trigger]');
+    if (toolbarBtn) {
+      event.preventDefault();
+      const appId = toolbarBtn.getAttribute('data-toolbar-trigger') || undefined;
+      void loadRuntime().then((mod) => mod.openToolbar({ appId }));
+    }
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      void loadRuntime().then((mod) => mod.openCommandPalette());
+    }
+  });
+
+  window.addEventListener('blog:open-cmdk', () => {
+    void loadRuntime().then((mod) => mod.openCommandPalette());
+  });
+
+  window.addEventListener('blog:open-toolbar', (event) => {
+    const detail = (event as CustomEvent<OpenToolbarDetail>).detail;
+    void loadRuntime().then((mod) => mod.openToolbar(detail));
+  });
+</script>

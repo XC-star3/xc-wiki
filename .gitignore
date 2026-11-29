@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+apps/blog/dist/
+apps/blog/.astro/
+apps/blog/public/pagefind/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Cache & logs
+.cache/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

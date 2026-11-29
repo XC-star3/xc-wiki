@@ -1,0 +1,107 @@
+---
+// Zero-framework-JS Earth reading sub-theme switcher (Dawn <-> Sunset).
+// Hidden automatically in Rigel mode via pure CSS (:root[data-celestial="rigel"] .earth-time-switcher { display: none; }).
+---
+
+<div class="earth-time-switcher" role="group" aria-label="地球模式阅读色温切换" data-pagefind-ignore>
+  <span class="ets-label">READING TONE</span>
+  <button type="button" class="ets-btn" data-set-earth-time="dawn">
+    <span class="ets-dot" aria-hidden="true"></span>
+    <span>清晨 Dawn</span>
+  </button>
+  <button type="button" class="ets-btn" data-set-earth-time="sunset">
+    <span class="ets-dot" aria-hidden="true"></span>
+    <span>夕阳 Sunset</span>
+  </button>
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var btns = document.querySelectorAll('[data-set-earth-time]');
+    function sync() {
+      var cur = root.getAttribute('data-earth-time') === 'sunset' ? 'sunset' : 'dawn';
+      btns.forEach(function (b) {
+        var active = b.getAttribute('data-set-earth-time') === cur;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.classList.toggle('is-active', active);
+      });
+    }
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var next = btn.getAttribute('data-set-earth-time') === 'sunset' ? 'sunset' : 'dawn';
+        root.classList.add('theme-switching');
+        root.setAttribute('data-earth-time', next);
+        try {
+          localStorage.setItem('xc-earth-time', next);
+        } catch (e) {}
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta && root.getAttribute('data-celestial') !== 'rigel') {
+          meta.setAttribute('content', next === 'sunset' ? '#FBF7F0' : '#F8FAFC');
+        }
+        window.dispatchEvent(
+          new CustomEvent('blog:theme-change', {
+            detail: {
+              celestial: 'earth',
+              earthTime: next,
+              colorScheme: 'light',
+              themeVariant: next === 'sunset' ? 'earth-sunset' : 'earth-dawn',
+              workbenchScheme: 'light',
+            },
+          }),
+        );
+        sync();
+        window.setTimeout(function () {
+          root.classList.remove('theme-switching');
+        }, 420);
+      });
+    });
+    sync();
+  })();
+</script>
+
+<style>
+  .earth-time-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    background: var(--wash);
+    font-family: var(--mono-font);
+    font-size: var(--fs-11);
+  }
+  .ets-label {
+    font-size: var(--fs-10);
+    letter-spacing: var(--ls-12);
+    color: var(--ink-subtle);
+    padding-right: var(--space-1-5);
+    border-right: 1px solid var(--line);
+  }
+  .ets-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 6px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: color var(--dur-150) ease, background-color var(--dur-150) ease;
+  }
+  .ets-btn:hover {
+    color: var(--ink);
+  }
+  .ets-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: var(--r-full);
+    border: 1px solid var(--line-strong);
+  }
+  .ets-btn.is-active {
+    color: var(--ink);
+    background: var(--signal-wash);
+  }
+  .ets-btn.is-active .ets-dot {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+</style>

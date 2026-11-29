@@ -1,0 +1,40 @@
+---
+interface Props {
+  label?: string;
+}
+const { label = 'NOTE // 批注' } = Astro.props;
+---
+
+<aside class="mdx-note" role="note">
+  <div class="mdx-note-label">{label}</div>
+  <div class="mdx-note-content">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .mdx-note {
+    margin: var(--space-6) 0;
+    padding: var(--space-1) 0 var(--space-1) var(--space-4);
+    border-left: 1px solid var(--line-strong);
+  }
+  .mdx-note-label {
+    margin-bottom: var(--space-1-5);
+    font-family: var(--mono-font);
+    font-size: var(--fs-11);
+    letter-spacing: var(--ls-12);
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+  .mdx-note-content {
+    color: var(--ink-muted);
+    font-size: var(--fs-14);
+    line-height: var(--lh-165);
+  }
+  .mdx-note-content :global(> :first-child) {
+    margin-top: 0;
+  }
+  .mdx-note-content :global(> :last-child) {
+    margin-bottom: 0;
+  }
+</style>

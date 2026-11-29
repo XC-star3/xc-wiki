@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SetupBay3D, { type SetupBaySheetData } from '@/components/setup/SetupBay3D';
+import { SITE } from '@/site.config';
+
+const rawSheets = (await getCollection('setup')).sort((a, b) => a.data.bayNo - b.data.bayNo);
+
+const sheets: SetupBaySheetData[] = rawSheets.map((s) => ({
+  id: s.id,
+  bayNo: s.data.bayNo,
+  code: s.data.code,
+  title: s.data.title,
+  eyebrow: s.data.eyebrow,
+  lede: s.data.lede,
+  scale: s.data.scale,
+  schematic: s.data.schematic,
+  specs: s.data.specs,
+}));
+---
+
+<BaseLayout
+  title={`工程装备 Setup · ${SITE.name}`}
+  description="3D 航天货舱与机械臂抓取展开的工程蓝图装备页"
+  activeNav="setup"
+  fullViewport={true}
+>
+  <SetupBay3D client:idle sheets={sheets} />
+
+  <!-- Semantic index for Pagefind & screen readers without affecting the 100svh 3D Payload Bay -->
+  <div class="sr-only" data-pagefind-body>
+    <h1>工程装备 Setup</h1>
+    {sheets.map((s) => (
+      <section>
+        <h2>{s.code} {s.title}</h2>
+        <p>{s.lede}</p>
+        <ul>
+          {s.specs.map((sp) => (
+            <li>{sp.partNo} {sp.name} — {sp.spec}</li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+title: "地球与参宿七：双天体 3D 主题与显存协调机制"
+description: "从 sora-to-ki 的白墨深空版画美学出发，构建 5.5 KB Natural Earth 粒子地球与高能蓝超巨星参宿七，并解决首页与 XC Robot 共享 WebGL 时的显存让渡问题。"
+pubDate: 2026-11-22
+category: graphics
+tags: ["Three.js", "GLSL", "WebGL", "sora-to-ki"]
+readingMinutes: 5
+---
+
+import { Note, BlueprintCard } from '@xc-wiki/shared-ui/mdx';
+
+全站的视觉秩序收束为两颗天体：**地球（Earth，浅色）**与**参宿七（Rigel，猎户座 β 星，暗色）**。
+
+## 为什么摒弃写实卫星贴图
+
+写实高清贴图不仅带来数 MB 的纹理下载，也会打破单色细线与排版主导的克制感。我们使用公有领域 **Natural Earth** 海岸线多边形，离线栅格化为一张 `256 × 128` 二值位图掩码（Base64 仅约 **5.5 KB**），在球面 Fibonacci 采样点中控制陆地高密度亮墨点与海洋低密度微尘点，再叠加 `23.4°` 黄赤交角经纬线与菲涅尔大气边缘光。
+
+<BlueprintCard code="CELESTIAL // SPEC" title="双天体视觉参数对照" meta="AGPL-3.0 · ADAPTED FROM SORA-TO-KI">
+- **地球（Earth）**：`23.4°` 轴倾角、5.5 KB Natural Earth 粒子掩码、内侧月球伴星轨道；阅读页细分为「清晨冷纸白 `#F8FAFC` / 克莱因蓝 `#002FA7`」与「夕阳暖米纸 `#FBF7F0` / 落日琥珀 `#C2410C`」。
+- **参宿七（Rigel）**：改造自 `sora-to-ki` 参宿四的水平刻线版画 Shader，提高星风波动频率与湍流锐度，外圈为向外扩散的同心星风波前并混入克制冷蓝色散（`#60A5FA -> #002FA7`），近轨环绕 2 颗伴星点。
+</BlueprintCard>
+
+## 同页拉起 XC Robot 时的 WebGL 让渡
+
+在纯 MPA 下，跨页进入文章时浏览器会自动销毁首页 WebGL 上下文；唯一可能产生双上下文竞争的场景是**在首页直接点击 `XC ROBOT` 轨道节点**。
+
+为此，`@xc-wiki/toolbar-sdk` 约定了 `requiresWebGL: true` 标记与一对轻量自定义事件：
+
+```ts
+// 打开重 WebGL 工具前，宿主先派发释放信号
+window.dispatchEvent(new CustomEvent('blog:webgl-release'));
+
+// 工具关闭后，首页按需重建天体场景
+window.dispatchEvent(new CustomEvent('blog:webgl-restore'));
+```
+
+<Note label="SAFETY COLOR ISOLATION">
+当处于「地球 · 夕阳」暖色调阅读模式时，拉起 `XC Robot` 工作台会自动将工作台底色锁定为高对比度冷白（Klein Workbench `#F8FAFC`），避免暖橙色背景削弱急停（E-STOP）与故障告警的视觉辨识度。
+</Note>

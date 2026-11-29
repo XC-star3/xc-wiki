@@ -1,0 +1,74 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/site.config';
+---
+
+<BaseLayout title={`404 · ${SITE.name}`} description="目标坐标超出轨道范围">
+  <div class="nf-shell" data-pagefind-ignore>
+    <div class="nf-box">
+      <div class="nf-code">SIGNAL LOST // 404</div>
+      <h1>此坐标暂无天体记录</h1>
+      <p>请求的页面不存在或已迁移至新轨道。你可以返回主页，或按 <code>Ctrl+K</code> 搜索全站手记与工具。</p>
+      <div class="nf-actions">
+        <a href="/" class="nf-btn is-primary">返回主页轨道</a>
+        <a href="/notes" class="nf-btn">浏览全部手记</a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .nf-shell {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: var(--page-top) var(--space-6) var(--page-bottom);
+  }
+  .nf-box {
+    max-width: 480px;
+    padding: var(--space-8);
+    border: 1px solid var(--line);
+    background: var(--corner-frame);
+    text-align: left;
+  }
+  .nf-code {
+    font-family: var(--mono-font);
+    font-size: var(--fs-11);
+    letter-spacing: var(--ls-18);
+    color: var(--signal);
+  }
+  .nf-box h1 {
+    margin: var(--space-3) 0 var(--space-2);
+    font-family: var(--serif);
+    font-size: var(--fs-28);
+    font-weight: 600;
+  }
+  .nf-box p {
+    margin: 0;
+    font-size: var(--fs-14);
+    line-height: var(--lh-165);
+    color: var(--ink-muted);
+  }
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+  .nf-btn {
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    font-family: var(--mono-font);
+    font-size: var(--fs-12);
+    color: var(--ink-muted);
+  }
+  .nf-btn:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .nf-btn.is-primary {
+    border-color: var(--signal);
+    background: var(--signal-wash);
+    color: var(--ink);
+  }
+</style>

@@ -1,0 +1,119 @@
+---
+import { SITE } from '@/site.config';
+
+const { repo, repoId, category, categoryId } = SITE.giscus;
+const configured = Boolean(repo && repoId && categoryId);
+---
+
+<section class="giscus-shell" aria-label="文章评论" data-pagefind-ignore>
+  <header class="giscus-head">
+    <span class="giscus-code">DISCUSSIONS</span>
+    <h2>评论与讨论</h2>
+    <span class="giscus-powered">Powered by Giscus</span>
+  </header>
+
+  {configured ? (
+    <div
+      class="giscus-mount"
+      data-giscus-mount
+      data-repo={repo}
+      data-repo-id={repoId}
+      data-category={category}
+      data-category-id={categoryId}
+    />
+  ) : (
+    <div class="giscus-placeholder">
+      <p>
+        Giscus 评论已接入布局并自动同步 <strong>地球 / 参宿七</strong> 主题色。在环境变量或
+        <code>src/site.config.ts</code> 中配置 <code>PUBLIC_GISCUS_REPO</code>、<code>PUBLIC_GISCUS_REPO_ID</code> 与
+        <code>PUBLIC_GISCUS_CATEGORY_ID</code> 后即可启用 GitHub Discussions 评论。
+      </p>
+    </div>
+  )}
+</section>
+
+{configured && (
+  <script is:inline>
+    (function () {
+      var mount = document.querySelector('[data-giscus-mount]');
+      if (!mount) return;
+      function getGiscusTheme() {
+        return document.documentElement.getAttribute('data-celestial') === 'rigel' ? 'dark_dimmed' : 'light';
+      }
+      var script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.setAttribute('data-repo', mount.dataset.repo || '');
+      script.setAttribute('data-repo-id', mount.dataset.repoId || '');
+      script.setAttribute('data-category', mount.dataset.category || 'Announcements');
+      script.setAttribute('data-category-id', mount.dataset.categoryId || '');
+      script.setAttribute('data-mapping', 'pathname');
+      script.setAttribute('data-strict', '0');
+      script.setAttribute('data-reactions-enabled', '1');
+      script.setAttribute('data-emit-metadata', '0');
+      script.setAttribute('data-input-position', 'top');
+      script.setAttribute('data-theme', getGiscusTheme());
+      script.setAttribute('data-lang', 'zh-CN');
+      script.setAttribute('data-loading', 'lazy');
+      mount.appendChild(script);
+
+      window.addEventListener('blog:theme-change', function () {
+        var iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe || !iframe.contentWindow) return;
+        iframe.contentWindow.postMessage(
+          { giscus: { setConfig: { theme: getGiscusTheme() } } },
+          'https://giscus.app',
+        );
+      });
+    })();
+  </script>
+)}
+
+<style>
+  .giscus-shell {
+    margin-top: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--line);
+  }
+  .giscus-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .giscus-code {
+    font-family: var(--mono-font);
+    font-size: var(--fs-10);
+    letter-spacing: var(--ls-18);
+    color: var(--signal);
+  }
+  .giscus-head h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: var(--fs-18);
+    font-weight: 600;
+  }
+  .giscus-powered {
+    margin-left: auto;
+    font-family: var(--mono-font);
+    font-size: var(--fs-11);
+    color: var(--ink-subtle);
+  }
+  .giscus-placeholder {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--line);
+    background: var(--corner-frame);
+    font-size: var(--fs-13);
+    line-height: var(--lh-165);
+    color: var(--ink-muted);
+  }
+  .giscus-placeholder p {
+    margin: 0;
+  }
+  .giscus-placeholder code {
+    font-family: var(--mono-font);
+    font-size: 0.9em;
+    color: var(--ink);
+  }
+</style>

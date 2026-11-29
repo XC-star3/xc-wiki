@@ -1,0 +1,11 @@
+// Alibaba Cloud ESA Functions & Pages root configuration
+// Keep repository root as `/` in ESA Pages console so pnpm workspaces resolve cleanly.
+{
+  "installCommand": "pnpm install",
+  "buildCommand": "pnpm --filter blog build",
+  "entry": "./apps/blog/functions/index.ts",
+  "assets": {
+    "directory": "./apps/blog/dist",
+    "notFoundStrategy": "404Page"
+  }
+}

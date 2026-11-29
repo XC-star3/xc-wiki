@@ -1,0 +1,37 @@
+{
+  "name": "blog",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node ./scripts/build.mjs",
+    "build:astro": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/react": "^7.1.9",
+    "@astrojs/sitemap": "^3.7.6",
+    "@tailwindcss/vite": "^4.1.14",
+    "@xc-wiki/shared-ui": "workspace:*",
+    "@xc-wiki/toolbar-sdk": "workspace:*",
+    "@xc-wiki/xc-core": "workspace:*",
+    "@xc-wiki/xc-workbench": "workspace:*",
+    "astro": "^7.4.13",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "tailwindcss": "^4.1.14",
+    "three": "^0.181.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.181.0",
+    "pagefind": "^1.6.0",
+    "typescript": "^5.9.3"
+  }
+}

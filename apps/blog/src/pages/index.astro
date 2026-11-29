@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CelestialHero, { type OrbitRouteItem } from '@/components/celestial/CelestialHero';
+import { SITE } from '@/site.config';
+
+const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const works = (await getCollection('works')).sort((a, b) => b.data.year - a.data.year);
+const setupItems = (await getCollection('setup')).sort((a, b) => a.data.bayNo - b.data.bayNo);
+
+const latestNote = notes[0];
+const latestWork = works[0];
+
+const orbits: OrbitRouteItem[] = [
+  {
+    id: 'notes',
+    labelZh: '手记',
+    labelEn: 'NOTES',
+    href: '/notes',
+    preview: latestNote ? latestNote.data.title : '系统架构与机器人手记',
+    countLabel: `${notes.length} 篇技术文`,
+  },
+  {
+    id: 'works',
+    labelZh: '作品',
+    labelEn: 'WORKS',
+    href: '/works',
+    preview: latestWork ? `${latestWork.data.name} · ${latestWork.data.tagline}` : '开源与自研项目',
+    countLabel: `${works.length} 个项目`,
+  },
+  {
+    id: 'setup',
+    labelZh: '装备',
+    labelEn: 'SETUP',
+    href: '/setup',
+    preview: setupItems.map((s) => s.data.title).slice(0, 2).join(' · '),
+    countLabel: `${setupItems.length} 份工程图纸`,
+  },
+  {
+    id: 'xc-robot',
+    labelZh: '机器人工作台',
+    labelEn: 'XC ROBOT',
+    toolbarAppId: 'xc-robot',
+    preview: 'Klein Workbench · 遥测与 3D 姿态画布',
+    countLabel: 'ON-DEMAND ISLAND',
+  },
+  {
+    id: 'about',
+    labelZh: '关于',
+    labelEn: 'ABOUT',
+    href: '/about',
+    preview: '工程理念、站点说明与 AGPL-3.0 开源致谢',
+    countLabel: 'COLOPHON',
+  },
+];
+---
+
+<BaseLayout title={SITE.title} description={SITE.description} activeNav="home" fullViewport={true}>
+  <CelestialHero client:idle orbits={orbits} />
+</BaseLayout>

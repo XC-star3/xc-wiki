@@ -1,0 +1,346 @@
+.wk-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.wk-stage.is-grid {
+  overflow: visible;
+}
+
+.wk-head {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: var(--page-top) clamp(1rem, 3vw, 2.5rem) 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  pointer-events: none;
+}
+
+.wk-head > * {
+  pointer-events: auto;
+}
+
+.wk-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.wk-title-row h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.85rem, 3.4vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.wk-latin {
+  font-family: var(--mono-font);
+  font-size: var(--fs-11);
+  letter-spacing: var(--ls-24);
+  color: var(--ink-subtle);
+}
+
+.wk-sub {
+  margin: var(--space-2) 0 0;
+  max-width: 54ch;
+  font-size: var(--fs-13);
+  line-height: var(--lh-165);
+  color: var(--ink-muted);
+  text-shadow: 0 0 10px var(--ground);
+}
+
+.wk-mode-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  background: var(--veil-2);
+  font-family: var(--mono-font);
+  font-size: var(--fs-11);
+  letter-spacing: var(--ls-8);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: border-color var(--dur-200) ease, color var(--dur-200) ease;
+}
+
+.wk-mode-btn:hover {
+  border-color: var(--signal);
+  color: var(--ink);
+}
+
+.wk-spiral {
+  position: absolute;
+  inset: 0;
+}
+
+.wk-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.wk-labels {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.wk-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: auto;
+  white-space: nowrap;
+  text-shadow:
+    0 0 8px var(--ground),
+    0 0 16px var(--ground);
+  transition: opacity var(--dur-300) ease;
+}
+
+.wk-label.is-left .wk-label-btn {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.wk-label:first-child .wk-label-btn {
+  text-align: center;
+  align-items: center;
+}
+
+.wk-label-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 4px 6px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.wk-label-name {
+  font-family: var(--mono-font);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--ink);
+  transition: color var(--dur-200) ease;
+}
+
+.wk-label-name em {
+  margin-left: 6px;
+  font-style: normal;
+  font-size: var(--fs-10);
+  letter-spacing: var(--ls-12);
+  color: var(--signal);
+}
+
+.wk-label.is-on .wk-label-name {
+  color: var(--signal);
+}
+
+.wk-label-meta {
+  font-family: var(--mono-font);
+  font-size: var(--fs-10);
+  letter-spacing: var(--ls-8);
+  color: var(--ink-subtle);
+}
+
+.wk-label-tag {
+  font-family: var(--serif);
+  font-size: var(--fs-12);
+  color: var(--ink-muted);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity var(--dur-200) ease;
+}
+
+.wk-label.is-on .wk-label-tag {
+  opacity: 1;
+}
+
+.wk-legend {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2.5rem);
+  bottom: clamp(1.2rem, 3vw, 2rem);
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5) var(--space-4);
+  font-family: var(--mono-font);
+  font-size: var(--fs-10);
+  letter-spacing: var(--ls-12);
+  color: var(--ink-subtle);
+  pointer-events: none;
+}
+
+.wk-inspector {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2.5rem);
+  bottom: clamp(1.2rem, 3vw, 2rem);
+  z-index: 4;
+  width: min(360px, calc(100vw - 2rem));
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line-strong);
+  background: var(--veil-3);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+}
+
+.wk-ins-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--mono-font);
+  font-size: var(--fs-10);
+  letter-spacing: var(--ls-12);
+  color: var(--ink-subtle);
+}
+
+.wk-ins-stars {
+  margin-left: auto;
+  color: var(--signal);
+}
+
+.wk-ins-name {
+  margin: 0;
+  font-family: var(--mono-font);
+  font-size: var(--fs-18);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.wk-ins-desc {
+  margin: 0;
+  font-size: var(--fs-12);
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.wk-ins-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.wk-ins-stack span {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  font-family: var(--mono-font);
+  font-size: var(--fs-10);
+  color: var(--ink-subtle);
+}
+
+.wk-ins-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px dotted var(--line);
+}
+
+.wk-ins-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  font-family: var(--mono-font);
+  font-size: var(--fs-11);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: border-color var(--dur-200) ease, color var(--dur-200) ease;
+}
+
+.wk-ins-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.wk-ins-btn.is-primary {
+  border-color: var(--signal);
+  background: var(--signal-wash);
+  color: var(--ink);
+}
+
+/* Grid fallback view */
+.wk-grid-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: var(--space-6) auto var(--page-bottom);
+  padding: 0 clamp(1rem, 3vw, 2.5rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-5);
+}
+
+.wk-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2-5);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  background: var(--corner-frame);
+}
+
+.wk-card-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono-font);
+  font-size: var(--fs-11);
+  color: var(--ink-subtle);
+}
+
+.wk-card h2 {
+  margin: 0;
+  font-family: var(--mono-font);
+  font-size: var(--fs-18);
+}
+
+.wk-card-tag {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--fs-13);
+  color: var(--ink-body);
+}
+
+.wk-card-desc {
+  margin: 0;
+  font-size: var(--fs-13);
+  line-height: 1.65;
+  color: var(--ink-muted);
+  flex: 1;
+}
+
+@media (max-width: 780px) {
+  .wk-legend {
+    display: none;
+  }
+  .wk-inspector {
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+  }
+}

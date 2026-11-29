@@ -1,0 +1,109 @@
+---
+import { SITE } from '@/site.config';
+import '@/styles/global.css';
+import SiteNav from '@/components/SiteNav.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import ToolbarBootstrap from '@/toolbar/ToolbarBootstrap.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeNav?: 'home' | 'notes' | 'works' | 'setup' | 'about';
+  hideFooter?: boolean;
+  fullViewport?: boolean;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  activeNav = 'home',
+  hideFooter = false,
+  fullViewport = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toString();
+---
+
+<!doctype html>
+<html lang="zh-CN" data-celestial="earth" data-earth-time="dawn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <meta name="theme-color" content="#F8FAFC" />
+
+    <!--
+      Blocking first-frame theme restoration (0 KB framework JS, zero FOUC).
+      Restores two-layer state:
+        - data-celestial: "earth" | "rigel"
+        - data-earth-time: "dawn" | "sunset" (smart default by local clock 05:00-16:00 -> dawn, else sunset)
+    -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var celestial = 'earth';
+        var earthTime = '';
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var qCel = params.get('celestial') || params.get('theme');
+          var qTime = params.get('time');
+          var savedCel = localStorage.getItem('xc-celestial');
+          var savedTime = localStorage.getItem('xc-earth-time');
+
+          if (qCel === 'earth' || qCel === 'rigel') {
+            celestial = qCel;
+          } else if (savedCel === 'earth' || savedCel === 'rigel') {
+            celestial = savedCel;
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            celestial = 'rigel';
+          }
+
+          if (qTime === 'dawn' || qTime === 'sunset') {
+            earthTime = qTime;
+          } else if (savedTime === 'dawn' || savedTime === 'sunset') {
+            earthTime = savedTime;
+          } else {
+            var hour = new Date().getHours();
+            earthTime = hour >= 5 && hour < 16 ? 'dawn' : 'sunset';
+          }
+        } catch (e) {
+          earthTime = 'dawn';
+        }
+        root.setAttribute('data-celestial', celestial);
+        root.setAttribute('data-earth-time', earthTime);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute(
+            'content',
+            celestial === 'rigel' ? '#0B0F17' : earthTime === 'sunset' ? '#FBF7F0' : '#F8FAFC',
+          );
+        }
+      })();
+    </script>
+  </head>
+  <body class:list={[fullViewport && 'is-full-viewport']}>
+    <SiteNav activeNav={activeNav} />
+    <main class:list={['site-main', fullViewport && 'is-full-viewport']}>
+      <slot />
+    </main>
+    {!hideFooter && <SiteFooter />}
+    <!-- On-demand Toolbar & Ctrl+K bootstrapper (loads React/Workbench ONLY when invoked) -->
+    <ToolbarBootstrap />
+  </body>
+</html>
+
+<style>
+  .site-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .site-main.is-full-viewport {
+    min-height: 100svh;
+  }
+</style>

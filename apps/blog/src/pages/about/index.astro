@@ -1,0 +1,128 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/site.config';
+---
+
+<BaseLayout title={`关于 About · ${SITE.name}`} description="个人简介、站点技术架构与 AGPL-3.0 开源合规说明" activeNav="about">
+  <div class="page-shell" data-pagefind-body>
+    <header class="page-header">
+      <div class="page-title-row">
+        <h1>关于与站点志</h1>
+        <span class="page-latin">ABOUT // COLOPHON</span>
+      </div>
+      <p class="page-lede">
+        「微尘之上，万物栖居；蓝焰炽燃，照彻冬夜。」这里记录系统架构、机器人研发与前端图形学实验，同时作为 XC Robot 跨端工作台的按需宿主。
+      </p>
+    </header>
+
+    <div class="ab-grid">
+      <section class="ab-section prose-editorial">
+        <h2>工程信条与站点设计</h2>
+        <p>
+          <strong>XC.WIKI</strong> 采用解耦的<strong>纯多页应用（Pure MPA）</strong>架构，构建于 Astro 7.4、React Islands、Three.js、Tailwind CSS v4 与阿里云 ESA 函数和 Pages 之上。
+        </p>
+        <ul>
+          <li><strong>阅读页 0 KB 客户端框架与路由 JS</strong>：舍弃客户端 SPA 路由器，文章与文档内容在构建期编译完成，保持极速 LCP 与原生浏览器导航体验。</li>
+          <li><strong>双天体与阅读子主题</strong>：以地球（浅色：清晨冷纸白 / 夕阳暖米纸）与参宿七（暗色：深石墨蓝焰）统一全站视觉；专业控制面板锁定高对比度 Klein Workbench 配色以隔离告警与急停色。</li>
+          <li><strong>工具按需水合</strong>：按下 <code>Ctrl+K</code> 或点击 <code>XC ROBOT</code> 时才动态拉取 React 运行时与工作台分片；首页拉起 3D 机器人画布时主动回收天体 WebGL 上下文。</li>
+          <li><strong>静态优先 + 边缘扩展</strong>：全站通过仓库根目录 <code>esa.jsonc</code> 部署至阿里云 ESA Pages，仅 <code>/api/*</code> 进入边缘函数处理阅读统计与分级短期机器人 Token 签发。</li>
+        </ul>
+
+        <h2>开源协议与上游致谢（AGPL-3.0）</h2>
+        <p>
+          本博客主站与 <code>XC Robot</code> 前端源码遵循 <strong>GNU Affero General Public License v3.0 (AGPL-3.0)</strong> 开源。
+        </p>
+        <p>
+          站点视觉语言、首页天体粒子与水平刻线 Shader 思路、工程图纸风 Setup 页以及单色四角框 MDX 排版体系深受
+          <a href={SITE.upstreamCreditUrl} target="_blank" rel="noopener noreferrer">Koimsurai/sora-to-ki</a>
+          （AGPL-3.0）启发并做二次改造；地球 3D 陆地轮廓掩码由公有领域数据 Natural Earth 生成。
+        </p>
+      </section>
+
+      <aside class="ab-card" data-pagefind-ignore>
+        <div class="ab-card-head">SITE TELEMETRY</div>
+        <dl class="ab-dl">
+          <div>
+            <dt>ENGINE</dt>
+            <dd>Astro 7.4 (Pure MPA)</dd>
+          </div>
+          <div>
+            <dt>ISLANDS</dt>
+            <dd>React 19 + Three.js</dd>
+          </div>
+          <div>
+            <dt>STYLING</dt>
+            <dd>Tailwind CSS v4 + CSS Tokens</dd>
+          </div>
+          <div>
+            <dt>SEARCH</dt>
+            <dd>Pagefind + Ctrl+K Command Palette</dd>
+          </div>
+          <div>
+            <dt>DEPLOY</dt>
+            <dd>Alibaba Cloud ESA Pages &amp; Functions</dd>
+          </div>
+          <div>
+            <dt>LICENSE</dt>
+            <dd><a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">AGPL-3.0-only ↗</a></dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .ab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.85fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .ab-card {
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    background: var(--corner-frame);
+  }
+
+  .ab-card-head {
+    font-family: var(--mono-font);
+    font-size: var(--fs-10);
+    letter-spacing: var(--ls-18);
+    color: var(--signal);
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-3);
+    border-bottom: 1px dotted var(--line);
+  }
+
+  .ab-dl {
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+    font-family: var(--mono-font);
+  }
+  .ab-dl dt {
+    font-size: var(--fs-10);
+    letter-spacing: var(--ls-12);
+    color: var(--ink-subtle);
+  }
+  .ab-dl dd {
+    margin: 2px 0 0;
+    font-size: var(--fs-12);
+    color: var(--ink);
+  }
+  .ab-dl a {
+    border-bottom: 1px dotted var(--line-strong);
+  }
+  .ab-dl a:hover {
+    color: var(--signal);
+    border-bottom-color: var(--signal);
+  }
+
+  @media (max-width: 820px) {
+    .ab-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

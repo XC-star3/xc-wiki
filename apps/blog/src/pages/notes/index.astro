@@ -1,0 +1,250 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/site.config';
+
+const posts = (await getCollection('notes', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const categoryLabels: Record<string, string> = {
+  all: '全部',
+  architecture: '架构工程',
+  robotics: '机器人系统',
+  graphics: '图形与 3D',
+  essay: '随笔',
+};
+
+const categories = ['all', ...Array.from(new Set(posts.map((p) => p.data.category)))];
+
+const groupedByYear = posts.reduce<Record<string, typeof posts>>((acc, post) => {
+  const year = String(post.data.pubDate.getFullYear());
+  (acc[year] ??= []).push(post);
+  return acc;
+}, {});
+const years = Object.keys(groupedByYear).sort((a, b) => Number(b) - Number(a));
+
+const fmtDate = (d: Date) =>
+  `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+---
+
+<BaseLayout title={`手记 Notes · ${SITE.name}`} description="技术长文、架构演进与机器人研发笔记" activeNav="notes">
+  <div class="page-shell">
+    <header class="page-header">
+      <div class="page-title-row">
+        <h1>手记</h1>
+        <span class="page-latin">NOTES // ARCHIVE</span>
+      </div>
+      <p class="page-lede">
+        纯静态 MPA 渲染，文章阅读页默认 0 KB 客户端框架与路由 JS。按年份归档系统架构、机器人控制与图形学工程笔记。
+      </p>
+
+      <div class="nt-filters" role="group" aria-label="按分类筛选手记" data-pagefind-ignore>
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class:list={['nt-cat-btn', idx === 0 && 'is-active']}
+            data-filter-cat={cat}
+          >
+            <span class="nt-cat-dot" aria-hidden="true"></span>
+            <span>{categoryLabels[cat] ?? cat}</span>
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <div class="nt-timeline">
+      {years.map((year) => (
+        <section class="nt-year-group" data-year-group={year}>
+          <div class="nt-year-col">
+            <span class="nt-year-num">{year}</span>
+            <span class="nt-year-count">{groupedByYear[year].length} 篇</span>
+          </div>
+          <ul class="nt-list">
+            {groupedByYear[year].map((post) => (
+              <li class="nt-row" data-category={post.data.category}>
+                <a href={`/notes/${post.id}`} class="nt-link">
+                  <span class="nt-date">{fmtDate(post.data.pubDate)}</span>
+                  <div class="nt-main">
+                    <h2 class="nt-title">{post.data.title}</h2>
+                    <p class="nt-desc">{post.data.description}</p>
+                    <div class="nt-tags">
+                      <span class="nt-cat-tag">{categoryLabels[post.data.category] ?? post.data.category}</span>
+                      {post.data.tags.map((tag) => (
+                        <span class="nt-tag">#{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <span class="nt-read">
+                    {post.data.readingMinutes ? `${post.data.readingMinutes} min` : 'READ →'}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var btns = document.querySelectorAll('[data-filter-cat]');
+    var rows = document.querySelectorAll('.nt-row');
+    var groups = document.querySelectorAll('[data-year-group]');
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var cat = btn.getAttribute('data-filter-cat') || 'all';
+        btns.forEach(function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+        rows.forEach(function (row) {
+          var show = cat === 'all' || row.getAttribute('data-category') === cat;
+          row.style.display = show ? '' : 'none';
+        });
+        groups.forEach(function (group) {
+          var visible = group.querySelectorAll('.nt-row:not([style*="display: none"])').length;
+          group.style.display = visible > 0 ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .nt-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-5);
+  }
+  .nt-cat-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--mono-font);
+    font-size: var(--fs-12);
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: color var(--dur-200) ease;
+  }
+  .nt-cat-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: var(--r-full);
+    border: 1px solid var(--line-strong);
+  }
+  .nt-cat-btn:hover,
+  .nt-cat-btn.is-active {
+    color: var(--ink);
+  }
+  .nt-cat-btn.is-active .nt-cat-dot {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+
+  .nt-timeline {
+    display: grid;
+    gap: var(--space-10);
+  }
+  .nt-year-group {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .nt-year-col {
+    position: sticky;
+    top: 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nt-year-num {
+    font-family: var(--mono-font);
+    font-size: var(--fs-20);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .nt-year-count {
+    font-family: var(--mono-font);
+    font-size: var(--fs-11);
+    color: var(--ink-subtle);
+  }
+
+  .nt-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nt-row {
+    border-bottom: 1px dotted var(--line);
+  }
+  .nt-link {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding: var(--space-4) 0;
+    transition: background-color var(--dur-200) ease;
+  }
+  .nt-date {
+    font-family: var(--mono-font);
+    font-size: var(--fs-12);
+    color: var(--ink-subtle);
+  }
+  .nt-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: var(--fs-18);
+    font-weight: 600;
+    line-height: var(--lh-140);
+    color: var(--ink);
+    transition: color var(--dur-200) ease;
+  }
+  .nt-link:hover .nt-title {
+    color: var(--signal);
+  }
+  .nt-desc {
+    margin: var(--space-1-5) 0 0;
+    font-size: var(--fs-13);
+    line-height: var(--lh-165);
+    color: var(--ink-muted);
+  }
+  .nt-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    font-family: var(--mono-font);
+    font-size: var(--fs-10);
+    color: var(--ink-subtle);
+  }
+  .nt-cat-tag {
+    color: var(--signal);
+  }
+  .nt-read {
+    font-family: var(--mono-font);
+    font-size: var(--fs-11);
+    color: var(--ink-subtle);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    .nt-year-group {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+    .nt-year-col {
+      position: static;
+      flex-direction: row;
+      align-items: baseline;
+      gap: var(--space-3);
+    }
+    .nt-link {
+      grid-template-columns: 1fr;
+      gap: var(--space-1-5);
+    }
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import WorksSpiral, { type WorkItemData } from '@/components/works/WorksSpiral';
+import { SITE } from '@/site.config';
+
+// Ordered chronologically (oldest near spiral center -> newest on outer orbit)
+const rawWorks = (await getCollection('works')).sort((a, b) => {
+  const ka = a.data.createdAt ?? String(a.data.year);
+  const kb = b.data.createdAt ?? String(b.data.year);
+  return ka.localeCompare(kb);
+});
+
+const works: WorkItemData[] = rawWorks.map((entry) => ({
+  id: entry.id,
+  name: entry.data.name,
+  tagline: entry.data.tagline,
+  description: entry.data.description,
+  year: entry.data.year,
+  createdAt: entry.data.createdAt ?? String(entry.data.year),
+  status: entry.data.status,
+  repo: entry.data.repo,
+  homepage: entry.data.homepage,
+  stack: entry.data.stack,
+  languages: entry.data.languages ?? [{ name: entry.data.stack[0] ?? 'TypeScript', bytes: 180000 }],
+  commits: entry.data.commits,
+  stars: entry.data.stars,
+  featured: entry.data.featured,
+  toolbarAppId: entry.data.toolbarAppId,
+}));
+---
+
+<BaseLayout
+  title={`作品 Works · ${SITE.name}`}
+  description="螺旋星图形式展示开源项目与机器人工程作品"
+  activeNav="works"
+  fullViewport={true}
+>
+  <WorksSpiral client:idle works={works} />
+
+  <!-- Semantic index for Pagefind & screen readers without altering the 100svh 3D stage -->
+  <div class="sr-only" data-pagefind-body>
+    <h1>作品 Works</h1>
+    {works.map((w) => (
+      <article>
+        <h2>{w.name}</h2>
+        <p>{w.tagline}</p>
+        <p>{w.description}</p>
+        <p>{w.stack.join(' ')}</p>
+      </article>
+    ))}
+  </div>
+</BaseLayout>

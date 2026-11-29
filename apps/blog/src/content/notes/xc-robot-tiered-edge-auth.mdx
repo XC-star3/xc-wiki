@@ -1,0 +1,24 @@
+---
+title: "远程机器人的边缘分级鉴权与本地安全兜底"
+description: "利用阿里云 ESA 边缘函数在 /api/robot/token 实现只读遥测与运动控制两级短期签名 Token 签发，并与本地控制网关的硬件急停、失联心跳保护协同工作。"
+pubDate: 2026-11-18
+category: robotics
+tags: ["XC Robot", "WebRTC", "安全边界", "Edge Functions"]
+readingMinutes: 4
+---
+
+import { Note, BlueprintCard } from '@xc-wiki/shared-ui/mdx';
+
+当个人博客集成了 `XC Robot` 在线工作台并希望在公网查看图传或遥测数据时，绝不能把控制网关密钥或内网直连凭证打包进前端静态文件。
+
+## 三层安全边界
+
+<BlueprintCard code="SEC // BOUNDARY" title="云边端协同安全矩阵" meta="ESA EDGE + LOCAL GATEWAY">
+1. **权限拆分**：`/api/robot/token` 严格区分 `telemetry-readonly`（只读遥测 / MediaMTX WebRTC 拉流，TTL 15 分钟）与 `motion-control`（运动控制，需额外口令校验，TTL 5 分钟）。
+2. **边缘防爆破**：在 ESA 边缘入口实施按 IP 的滑动窗口限流（Rate Limit），签名密钥 `ROBOT_SIGNING_SECRET` 仅托管于 ESA 环境变量，采用 Web Crypto HMAC-SHA256 签发。
+3. **本地硬件兜底**：物理机器人与本地控制网关始终保留独立硬件急停回路与 `350ms` 心跳超时失联保护（Dead-man's switch），任何云端或链路异常都会立即切回安全阻尼态。
+</BlueprintCard>
+
+<Note label="TRY IT LIVE">
+点击顶部导航栏右侧的 <strong>XC ROBOT</strong> 或按下 <code>Ctrl+K</code> 输入 <code>robot</code>，即可在当前页面懒加载工作台并体验模拟遥测与急停联动。
+</Note>

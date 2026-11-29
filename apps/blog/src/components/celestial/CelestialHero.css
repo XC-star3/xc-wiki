@@ -1,0 +1,332 @@
+.chero {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.chero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 700ms var(--easing-out);
+  pointer-events: none;
+}
+
+.chero.is-live .chero-canvas {
+  opacity: 1;
+}
+
+.chero-suspended {
+  position: absolute;
+  top: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--veil-3);
+  font-family: var(--mono-font);
+  font-size: var(--fs-11);
+  color: var(--ink-muted);
+}
+
+/* ── Live 3D Orbital Floating Nodes ── */
+.chero.is-live .chero-orbits {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.chero.is-live .chero-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 6px 10px;
+  margin: -10px 0 0 12px;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.chero-node-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono-font);
+  font-size: var(--fs-10);
+  letter-spacing: var(--ls-18);
+  color: var(--ink-muted);
+  text-shadow:
+    0 0 8px var(--ground),
+    0 0 14px var(--ground);
+  transition: color var(--dur-200) ease;
+}
+
+.chero-node-idx {
+  color: var(--ink-subtle);
+}
+
+.chero-node:hover .chero-node-tag,
+.chero-node.is-hot .chero-node-tag {
+  color: var(--signal);
+}
+
+.chero.is-live .chero-node-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 170px;
+  max-width: 230px;
+  padding: 8px 11px;
+  border: 1px solid var(--line-strong);
+  background: var(--veil-3);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-200) ease,
+    transform var(--dur-200) var(--easing-out);
+}
+
+.chero.is-live .chero-node:hover .chero-node-card,
+.chero.is-live .chero-node:focus-visible .chero-node-card,
+.chero.is-live .chero-node.is-hot .chero-node-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.chero-node-zh {
+  font-family: var(--serif);
+  font-size: var(--fs-16);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.chero-node-preview {
+  font-size: var(--fs-12);
+  line-height: 1.45;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chero-node-count {
+  font-family: var(--mono-font);
+  font-size: var(--fs-10);
+  letter-spacing: var(--ls-8);
+  color: var(--signal);
+}
+
+/* ── Flat Fallback (Reduced motion / No WebGL / Pre-hydration) ── */
+.chero.is-flat .chero-orbits {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 960px;
+  margin: 6rem auto 2rem;
+  padding: 0 clamp(1rem, 3vw, 2.5rem);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: var(--space-3-5);
+}
+
+.chero.is-flat .chero-node {
+  position: static;
+  transform: none !important;
+  opacity: 1 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  background: var(--corner-frame);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-200) ease, background-color var(--dur-200) ease;
+}
+
+.chero.is-flat .chero-node:hover {
+  border-color: var(--signal);
+  background-color: var(--wash);
+}
+
+.chero.is-flat .chero-node-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ── Bottom HUD ── */
+.chero-hud {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 1120px;
+  margin: auto auto 0;
+  padding: 0 clamp(1rem, 3vw, 2.5rem) clamp(1.5rem, 3.5vw, 2.75rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  pointer-events: none;
+}
+
+.chero-meta,
+.chero-controls {
+  pointer-events: auto;
+}
+
+.chero-meta {
+  max-width: 440px;
+  text-shadow: 0 0 14px var(--ground);
+}
+
+.chero-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--mono-font);
+  font-size: var(--fs-10);
+  letter-spacing: var(--ls-18);
+  color: var(--ink-subtle);
+  margin-bottom: var(--space-2);
+}
+
+.chero-motto {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.chero-narrative {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-13);
+  line-height: var(--lh-165);
+  color: var(--ink-muted);
+}
+
+.chero-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2-5);
+}
+
+.chero-switcher {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.chero-cel-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  background: var(--veil-2);
+  font-family: var(--mono-font);
+  font-size: var(--fs-11);
+  letter-spacing: var(--ls-8);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-200) ease,
+    color var(--dur-200) ease,
+    background-color var(--dur-200) ease;
+}
+
+.chero-cel-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.chero-cel-btn.is-active {
+  border-color: var(--signal);
+  background: var(--veil-3);
+  color: var(--ink);
+}
+
+.chero-cel-btn small {
+  font-family: var(--sans);
+  font-size: var(--fs-10);
+  letter-spacing: 0;
+  color: var(--ink-subtle);
+}
+
+.chero-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+}
+.chero-dot.is-earth {
+  background: #002fa7;
+  box-shadow: 0 0 8px rgba(0, 47, 167, 0.55);
+}
+.chero-dot.is-rigel {
+  background: #60a5fa;
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.75);
+}
+
+.chero-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chero-quick-btn {
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  background: var(--veil-2);
+  font-family: var(--mono-font);
+  font-size: var(--fs-11);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: border-color var(--dur-200) ease, color var(--dur-200) ease;
+}
+
+.chero-quick-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.chero-quick-btn.is-signal {
+  border-color: rgba(var(--signal-rgb), 0.45);
+  color: var(--signal);
+}
+
+@media (max-width: 768px) {
+  .chero-hud {
+    align-items: flex-start;
+  }
+  .chero-controls {
+    align-items: flex-start;
+    width: 100%;
+  }
+  .chero-switcher {
+    width: 100%;
+  }
+  .chero-cel-btn {
+    flex: 1;
+  }
+}

@@ -1,0 +1,82 @@
+---
+interface Props {
+  title?: string;
+  diff: string;
+}
+
+const { title = 'DIFF', diff } = Astro.props;
+const lines = diff.trim().split('\n').map((raw) => {
+  if (raw.startsWith('+')) return { kind: 'add', prefix: '+', text: raw.slice(1) };
+  if (raw.startsWith('-')) return { kind: 'del', prefix: '-', text: raw.slice(1) };
+  if (raw.startsWith('@@')) return { kind: 'hunk', prefix: '', text: raw };
+  return { kind: 'ctx', prefix: ' ', text: raw.startsWith(' ') ? raw.slice(1) : raw };
+});
+---
+
+<figure class="mdx-diff">
+  <figcaption class="mdx-diff-head">{title}</figcaption>
+  <div class="mdx-diff-body">
+    {lines.map((line) => (
+      <div class:list={['mdx-diff-line', `is-${line.kind}`]}>
+        <span class="mdx-diff-sign" aria-hidden="true">{line.prefix}</span>
+        <code>{line.text}</code>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .mdx-diff {
+    margin: var(--space-6) 0;
+    border: 1px solid var(--line);
+    background: var(--corner-frame);
+    overflow: hidden;
+  }
+  .mdx-diff-head {
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--line);
+    background: var(--wash);
+    font-family: var(--mono-font);
+    font-size: var(--fs-11);
+    letter-spacing: var(--ls-12);
+    color: var(--ink-subtle);
+  }
+  .mdx-diff-body {
+    overflow-x: auto;
+    padding: var(--space-2) 0;
+    font-family: var(--mono-font);
+    font-size: var(--fs-12);
+    line-height: 1.65;
+  }
+  .mdx-diff-line {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    padding: 0 var(--space-3);
+    white-space: pre;
+  }
+  .mdx-diff-line.is-add {
+    background: var(--diff-add-bg);
+    color: var(--ink);
+  }
+  .mdx-diff-line.is-add .mdx-diff-sign {
+    color: var(--diff-add);
+  }
+  .mdx-diff-line.is-del {
+    background: var(--diff-del-bg);
+    color: var(--ink-muted);
+  }
+  .mdx-diff-line.is-del .mdx-diff-sign {
+    color: var(--diff-del);
+  }
+  .mdx-diff-line.is-hunk {
+    color: var(--signal);
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+  .mdx-diff-line code {
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+  }
+</style>

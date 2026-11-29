@@ -1,0 +1,85 @@
+---
+interface Props {
+  note: string;
+  label?: string;
+}
+const { note, label = 'ANNOT' } = Astro.props;
+---
+
+<span class="mdx-annot" tabindex="0">
+  <span class="mdx-annot-text"><slot /></span>
+  <span class="mdx-annot-card" role="tooltip">
+    <span class="mdx-annot-label">{label}</span>
+    <span class="mdx-annot-body">{note}</span>
+  </span>
+</span>
+
+<style>
+  .mdx-annot {
+    position: relative;
+    display: inline;
+    cursor: help;
+    outline: none;
+  }
+  .mdx-annot-text {
+    position: relative;
+    border-bottom: 1px dotted var(--line-strong);
+    padding-bottom: 1px;
+  }
+  .mdx-annot-text::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-200) var(--easing-standard);
+  }
+  .mdx-annot:hover .mdx-annot-text::after,
+  .mdx-annot:focus-visible .mdx-annot-text::after {
+    transform: scaleX(1);
+  }
+  .mdx-annot-card {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 8px);
+    z-index: 30;
+    min-width: 11rem;
+    max-width: 19rem;
+    width: max-content;
+    padding: var(--space-2-5) var(--space-3-5);
+    background: var(--veil-3);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-muted);
+    font-family: var(--sans);
+    font-size: var(--fs-13);
+    line-height: var(--lh-150);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition:
+      opacity var(--dur-200) ease,
+      transform var(--dur-200) var(--easing-out);
+  }
+  .mdx-annot:hover .mdx-annot-card,
+  .mdx-annot:focus-within .mdx-annot-card,
+  .mdx-annot:focus .mdx-annot-card {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .mdx-annot-label {
+    display: block;
+    font-family: var(--mono-font);
+    font-size: var(--fs-10);
+    letter-spacing: var(--ls-12);
+    color: var(--signal);
+    margin-bottom: var(--space-1);
+  }
+  .mdx-annot-body {
+    display: block;
+  }
+</style>

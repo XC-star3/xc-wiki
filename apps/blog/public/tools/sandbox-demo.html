@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Iframe Sandbox Tool Demo</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --panel: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --line: rgba(15, 23, 42, 0.14);
+        --signal: #002fa7;
+      }
+      body {
+        margin: 0;
+        padding: 18px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.6;
+        transition: background-color 220ms ease, color 220ms ease;
+      }
+      .card {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 14px;
+      }
+      .tag {
+        color: var(--signal);
+        letter-spacing: 0.14em;
+        font-size: 10px;
+      }
+      h2 {
+        margin: 6px 0 8px;
+        font-size: 15px;
+      }
+      .kv {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 6px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px dotted var(--line);
+      }
+      .k { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="tag">IFRAME-SANDBOX // POSTMESSAGE BRIDGE</div>
+      <h2>异构微应用隔离容器</h2>
+      <p style="margin:0;color:var(--muted)">
+        此示例运行在受限 <code>sandbox="allow-scripts"</code> iframe 中，通过
+        <code>window.postMessage</code> 实时接收宿主广播的双层主题快照，适用于独立部署的 WASM 或非 React 工具。
+      </p>
+      <div class="kv">
+        <span class="k">THEME VARIANT</span><span id="v-variant">waiting...</span>
+        <span class="k">CELESTIAL</span><span id="v-celestial">-</span>
+        <span class="k">COLOR SCHEME</span><span id="v-scheme">-</span>
+        <span class="k">SYNC COUNT</span><span id="v-count">0</span>
+      </div>
+    </div>
+    <script>
+      var count = 0;
+      function applyTheme(t) {
+        if (!t) return;
+        count += 1;
+        var root = document.documentElement;
+        if (t.themeVariant === 'rigel') {
+          root.style.setProperty('--bg', '#0B0F17');
+          root.style.setProperty('--panel', '#111827');
+          root.style.setProperty('--ink', '#E2E8F0');
+          root.style.setProperty('--muted', '#94A3B8');
+          root.style.setProperty('--line', 'rgba(226,232,240,0.14)');
+          root.style.setProperty('--signal', '#60A5FA');
+        } else if (t.themeVariant === 'earth-sunset') {
+          root.style.setProperty('--bg', '#FBF7F0');
+          root.style.setProperty('--panel', '#FFFDF9');
+          root.style.setProperty('--ink', '#292524');
+          root.style.setProperty('--muted', '#78716C');
+          root.style.setProperty('--line', 'rgba(41,37,36,0.14)');
+          root.style.setProperty('--signal', '#C2410C');
+        } else {
+          root.style.setProperty('--bg', '#F8FAFC');
+          root.style.setProperty('--panel', '#FFFFFF');
+          root.style.setProperty('--ink', '#0F172A');
+          root.style.setProperty('--muted', '#475569');
+          root.style.setProperty('--line', 'rgba(15,23,42,0.14)');
+          root.style.setProperty('--signal', '#002FA7');
+        }
+        document.getElementById('v-variant').textContent = t.themeVariant;
+        document.getElementById('v-celestial').textContent = t.celestial.toUpperCase();
+        document.getElementById('v-scheme').textContent = t.colorScheme.toUpperCase();
+        document.getElementById('v-count').textContent = String(count);
+      }
+      window.addEventListener('message', function (ev) {
+        if (ev.data && ev.data.type === 'blog:theme-change') {
+          applyTheme(ev.data.payload);
+        }
+      });
+    </script>
+  </body>
+</html>

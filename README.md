@@ -1,0 +1,59 @@
+# XC.WIKI — 个人博客与可扩展工具栏 Monorepo
+
+基于 **Astro 7.4（Pure MPA）+ React Islands + Three.js + Tailwind CSS v4 + Pagefind + 阿里云 ESA 函数和 Pages** 构建的个人技术博客与可扩展跨端工具栏宿主。
+
+## 核心架构特性
+
+- **纯多页应用（Pure MPA）**：不引入客户端路由（`<ClientRouter />`），文章阅读页默认输出 **0 KB 客户端框架与路由 JS**；可选启用浏览器原生 CSS `@view-transition { navigation: auto; }`。
+- **首页按需 3D 天体主题系统**：仅在首页 `client:idle` 水合，提供「**地球（Earth / 浅色）**」与「**参宿七（Rigel / 暗色）**」双天体粒子/刻线交互与 5 轨道导航；支持无 WebGL 或 `prefers-reduced-motion` 自动降级；离开首页自动销毁上下文，首页同页拉起 `XC Robot` 时通过 `blog:webgl-release` 主动释放显存。
+- **双层主题与文章页「清晨 / 夕阳」零框架切换**：`data-celestial="earth | rigel"` + `data-earth-time="dawn | sunset"`，`<head>` 内联脚本首帧前恢复防闪烁；专业工具工作台（`XC Robot`）自动将清晨/夕阳统一映射为高对比度冷白（Klein Workbench），隔离安全告警色。
+- **按需懒加载可扩展工具栏 & `Ctrl+K` 全局命令面板**：通过 `@xc-wiki/toolbar-sdk` 统一注册 `react-component` / `iframe-sandbox` / `web-component` 应用，按下 `Ctrl+K` 或点击入口时才动态 `import()`，融合 Pagefind 静态分片全文搜索与工具一键启动。
+- **阿里云 ESA 静态优先 + 边缘扩展**：仓库根目录 `esa.jsonc` 驱动 Monorepo 自动构建，`apps/blog/functions/index.ts` 仅拦截 `/api/*`（统计计数、分级机器人 Token 签发、边缘代理），其余全量静态加速。
+
+## 目录结构
+
+```text
+.
+├── apps/
+│   └── blog/                       # Astro 7.4 个人博客主站 + 可扩展工具栏宿主
+│       ├── src/content/            # Content Layer 集合（notes / works / setup）
+│       ├── src/components/celestial/ # 首页按需 3D 天体主题（Earth / Rigel）
+│       ├── src/toolbar/            # 工具栏宿主、注册表、Ctrl+K 命令面板与懒加载引导
+│       ├── functions/              # 阿里云 ESA 边缘函数（仅拦截 /api/*）
+│       └── astro.config.mjs
+├── packages/
+│   ├── toolbar-sdk/                # 工具栏统一注册契约、双层主题同步与 WebGL 生命周期协议
+│   ├── shared-ui/                  # 设计变量 Token 与零客户端 JS 构建期 MDX 组件
+│   ├── xc-core/                    # XC Robot 核心数据模型、鉴权层级与安全逻辑
+│   └── xc-workbench/               # XC Robot 前端工作台（react-component 模式）
+├── esa.jsonc                       # 阿里云 ESA Pages 根目录构建配置
+├── pnpm-workspace.yaml
+└── package.json
+```
+
+## 常用开发命令
+
+```bash
+# 安装全部 Workspace 依赖
+pnpm install
+
+# 启动 Astro 7.4 博客开发服务
+pnpm --filter blog dev
+
+# 构建静态博客产物与 Pagefind 全文搜索索引
+pnpm --filter blog build
+
+# 排查 Astro 7.4 构建期各环节耗时
+pnpm --filter blog build -- --timings
+
+# 类型检查
+pnpm typecheck
+```
+
+## 开源协议与上游致谢（AGPL-3.0）
+
+本项目代码遵循 **[GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE)** 开源发布。
+
+- 首页 3D 天体视觉语言、刻线/粒子星风 Shader 思路、单色细线排版体系及工程图纸风 Setup 页面设计参考并二次改编自 **[Koimsurai/sora-to-ki](https://github.com/Koimsurai/sora-to-ki)**（AGPL-3.0，Copyright © Koimsurai）。
+- 地球 3D 陆地轮廓掩码由公有领域数据 **[Natural Earth](https://www.naturalearthdata.com/)** 生成。
+- 本仓库保留上游版权声明与完整 AGPL-3.0 许可证，并在站点全局页脚提供源码获取入口，满足 AGPL-3.0 第 13 条合规要求。
