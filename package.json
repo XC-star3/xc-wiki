@@ -13,6 +13,12 @@
     "build": "pnpm --filter blog build",
     "build:timings": "pnpm --filter blog build -- --timings",
     "preview": "pnpm --filter blog preview",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "jsdom": "^26.1.0",
+    "vitest": "^2.1.8"
   }
 }

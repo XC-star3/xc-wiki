@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import CelestialHero, { type OrbitRouteItem } from '@/components/celestial/CelestialHero';
-import { SITE } from '@/site.config';
+import { ROBOSTUDIO_APP_ID, SITE } from '@/site.config';
 
 const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -39,10 +39,10 @@ const orbits: OrbitRouteItem[] = [
     countLabel: `${setupItems.length} 份工程图纸`,
   },
   {
-    id: 'xc-robot',
+    id: ROBOSTUDIO_APP_ID,
     labelZh: '机器人工作台',
-    labelEn: 'XC ROBOT',
-    toolbarAppId: 'xc-robot',
+    labelEn: 'XC-RoboStudio',
+    toolbarAppId: ROBOSTUDIO_APP_ID,
     preview: 'Klein Workbench · 遥测与 3D 姿态画布',
     countLabel: 'ON-DEMAND ISLAND',
   },

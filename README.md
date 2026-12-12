@@ -5,10 +5,16 @@
 ## 核心架构特性
 
 - **纯多页应用（Pure MPA）**：不引入客户端路由（`<ClientRouter />`），文章阅读页默认输出 **0 KB 客户端框架与路由 JS**；可选启用浏览器原生 CSS `@view-transition { navigation: auto; }`。
-- **首页按需 3D 天体主题系统**：仅在首页 `client:idle` 水合，提供「**地球（Earth / 浅色）**」与「**参宿七（Rigel / 暗色）**」双天体粒子/刻线交互与 5 轨道导航；支持无 WebGL 或 `prefers-reduced-motion` 自动降级；离开首页自动销毁上下文，首页同页拉起 `XC Robot` 时通过 `blog:webgl-release` 主动释放显存。
-- **双层主题与文章页「清晨 / 夕阳」零框架切换**：`data-celestial="earth | rigel"` + `data-earth-time="dawn | sunset"`，`<head>` 内联脚本首帧前恢复防闪烁；专业工具工作台（`XC Robot`）自动将清晨/夕阳统一映射为高对比度冷白（Klein Workbench），隔离安全告警色。
-- **按需懒加载可扩展工具栏 & `Ctrl+K` 全局命令面板**：通过 `@xc-wiki/toolbar-sdk` 统一注册 `react-component` / `iframe-sandbox` / `web-component` 应用，按下 `Ctrl+K` 或点击入口时才动态 `import()`，融合 Pagefind 静态分片全文搜索与工具一键启动。
+- **首页按需 3D 天体主题系统**：仅在首页 `client:idle` 水合，提供「**地球（Earth / 浅色）**」与「**参宿七（Rigel / 暗色）**」双天体粒子/刻线交互与 5 轨道导航；支持无 WebGL 或 `prefers-reduced-motion` 自动降级；离开首页自动销毁上下文，首页同页拉起 `XC-RoboStudio` 时通过 `blog:webgl-release` 主动释放显存。
+- **双层主题与文章页「清晨 / 夕阳」零框架切换**：`data-celestial="earth | rigel"` + `data-earth-time="dawn | sunset"`，`<head>` 内联脚本首帧前恢复防闪烁；专业工具工作台（`XC-RoboStudio`）自动将清晨/夕阳统一映射为高对比度冷白（Klein Workbench），隔离安全告警色。
+- **按需懒加载可扩展工具栏 & `Ctrl+K` 全局命令面板**：通过 `@xc-wiki/toolbar-core` 统一注册 `react-component` / `iframe-sandbox` / `web-component` 应用，按下 `Ctrl+K` 或点击入口时才动态 `import()`，融合 Pagefind 静态分片全文搜索与工具一键启动。
 - **阿里云 ESA 静态优先 + 边缘扩展**：仓库根目录 `esa.jsonc` 驱动 Monorepo 自动构建，`apps/blog/functions/index.ts` 仅拦截 `/api/*`（统计计数、分级机器人 Token 签发、边缘代理），其余全量静态加速。
+
+## 新增工具
+
+将已有网页、React 默认组件或自定义元素登记到 [工具注册表](apps/blog/src/toolbar/registry.ts)，即可从工具栏和命令面板启动。工具本身无需安装博客依赖。需要主题映射、授权服务等联动时，可以在博客侧增加适配器。
+
+[工具接入指南](docs/tool-integration.md) 提供三种配置示例、生命周期说明、XC-RoboStudio 独立挂载方法和后续迁移步骤。首页天体和装备页场景保留在博客展示层，声明 `requiresWebGL` 的工具打开时，页面让出图形上下文，关闭或加载失败后恢复。
 
 ## 目录结构
 
@@ -22,10 +28,10 @@
 │       ├── functions/              # 阿里云 ESA 边缘函数（仅拦截 /api/*）
 │       └── astro.config.mjs
 ├── packages/
-│   ├── toolbar-sdk/                # 工具栏统一注册契约、双层主题同步与 WebGL 生命周期协议
+│   ├── toolbar-core/               # 工具栏统一注册契约、双层主题同步与 WebGL 生命周期协议
 │   ├── shared-ui/                  # 设计变量 Token 与零客户端 JS 构建期 MDX 组件
-│   ├── xc-core/                    # XC Robot 核心数据模型、鉴权层级与安全逻辑
-│   └── xc-workbench/               # XC Robot 前端工作台（react-component 模式）
+│   ├── xc-core/                    # XC-RoboStudio 领域模型、通信、遥测与 MCAP 回放
+│   └── xc-workbench/               # XC-RoboStudio 独立 React 组件、Dockview、3D 感知与 Worker
 ├── esa.jsonc                       # 阿里云 ESA Pages 根目录构建配置
 ├── pnpm-workspace.yaml
 └── package.json
@@ -45,6 +51,9 @@ pnpm --filter blog build
 
 # 排查 Astro 7.4 构建期各环节耗时
 pnpm --filter blog build -- --timings
+
+# 运行工具宿主、工作台和核心库回归测试
+pnpm test
 
 # 类型检查
 pnpm typecheck

@@ -12,12 +12,12 @@
  * - Rigel mode (β Orionis): Adapted Betelgeuse horizontal engraving strokes & concentric halo
  *   for higher-frequency blue-supergiant stellar wind waves, outward-propagating concentric
  *   wavefronts, subtle cold-blue chromatic dispersion (#60A5FA -> #002FA7), and 2 close companions.
- * - Added explicit WebGL context handoff (`dispose()`) so opening XC Robot Workbench on the
+ * - Added explicit WebGL context handoff (`dispose()`) so opening XC-RoboStudio on the
  *   homepage cleanly releases GPU memory before restoring on close.
  */
 
 import * as THREE from 'three';
-import type { CelestialTheme, ThemeVariant } from '@xc-wiki/toolbar-sdk';
+import type { CelestialTheme, ThemeVariant } from '@xc-wiki/toolbar-core';
 import { EARTH_MASK_BASE64, EARTH_MASK_HEIGHT, EARTH_MASK_WIDTH } from './earthMaskData';
 
 export interface ProjectedNode {
@@ -781,6 +781,7 @@ export function createCelestialScene(options: CelestialSceneOptions): CelestialS
       window.removeEventListener('pointermove', onPointerMove);
       for (const item of disposables) item.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }

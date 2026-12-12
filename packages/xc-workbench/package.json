@@ -8,11 +8,13 @@
     ".": "./src/index.tsx"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
-    "@xc-wiki/toolbar-sdk": "workspace:*",
     "@xc-wiki/xc-core": "workspace:*",
+    "dockview": "^2.0.0",
+    "lucide-react": "^0.468.0",
     "three": "^0.181.0"
   },
   "peerDependencies": {

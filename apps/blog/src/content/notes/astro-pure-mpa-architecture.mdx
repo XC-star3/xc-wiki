@@ -1,6 +1,6 @@
 ---
 title: "纯 MPA 架构下的个人博客与按需工具栏宿主"
-description: "为什么放弃客户端路由器，用 Astro 7.4、React Islands、阿里云 ESA Pages 与 @xc-wiki/toolbar-sdk 实现文章页 0 KB 框架 JS 与重工具按需加载的统一。"
+description: "为什么放弃客户端路由器，用 Astro 7.4、React Islands、阿里云 ESA Pages 与 @xc-wiki/toolbar-core 实现文章页 0 KB 框架 JS 与重工具按需加载的统一。"
 pubDate: 2026-11-24
 category: architecture
 tags: ["Astro 7.4", "Pure MPA", "Monorepo", "阿里云 ESA"]
@@ -14,7 +14,7 @@ import { Note, Annot, Spoiler, FileTree, CodeTabs, DiffBlock } from '@xc-wiki/sh
 如果直接采用传统 SPA，哪怕读者只是打开一篇文章，也必须先下载整套路由、状态库与图形依赖。因此，`XC.WIKI` 选择回到<Annot note="多页应用（Multi-Page Application）：每次跨页导航由浏览器原生完成文档重建，离开首页即自动彻底释放 WebGL 显存。">纯 MPA 架构</Annot>，仅在真正需要交互时才按需水合。
 
 <Note label="DESIGN PRINCIPLE // 零路由 JS">
-文章阅读页不引入 Astro `<ClientRouter />`，亦不提前挂载 React 工具栏运行时。直到你按下 <code>Ctrl+K</code> 或点击右上角 <code>XC ROBOT</code> 按钮，浏览器才会通过动态 <code>import()</code> 拉取对应分片。
+文章阅读页不引入 Astro `<ClientRouter />`，亦不提前挂载 React 工具栏运行时。直到你按下 <code>Ctrl+K</code> 或点击右上角 <code>XC-RoboStudio</code> 按钮，浏览器才会通过动态 <code>import()</code> 拉取对应分片。
 </Note>
 
 ## Monorepo 目录与单向依赖边界
@@ -38,9 +38,9 @@ import { Note, Annot, Spoiler, FileTree, CodeTabs, DiffBlock } from '@xc-wiki/sh
     {
       name: "packages/",
       children: [
-        { name: "toolbar-sdk/", note: "注册协议、双层主题广播与 WebGL 让渡事件" },
+        { name: "toolbar-core/", note: "注册协议、双层主题广播与 WebGL 让渡事件" },
         { name: "shared-ui/", note: "双层 CSS Token 与零客户端 JS MDX 块" },
-        { name: "xc-core/", note: "XC Robot 核心数据模型与安全守护" },
+        { name: "xc-core/", note: "XC-RoboStudio 核心数据模型与安全守护" },
         { name: "xc-workbench/", note: "Klein Workbench 前端工作台" },
       ],
     },

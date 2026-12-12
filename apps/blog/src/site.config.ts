@@ -1,3 +1,5 @@
+export const ROBOSTUDIO_APP_ID = 'xc-robostudio';
+
 export const SITE = {
   name: 'XC.WIKI',
   title: 'XC.WIKI — 微尘与蓝焰',

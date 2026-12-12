@@ -2,16 +2,17 @@
  * CelestialHero — Homepage On-Demand 3D Celestial Theme & Orbital Navigation
  *
  * Hydrated ONLY on `apps/blog/src/pages/index.astro` via `client:idle`.
- * - Coordinates with `@xc-wiki/toolbar-sdk` lifecycle events (`blog:webgl-release` / `blog:webgl-restore`)
- *   so launching `XC Robot` on the homepage safely disposes and later rebuilds the WebGL context.
+ * - Coordinates with `@xc-wiki/toolbar-core` lifecycle events (`blog:webgl-release` / `blog:webgl-restore`)
+ *   so launching `XC-RoboStudio` on the homepage safely disposes and later rebuilds the WebGL context.
  * - Falls back automatically to clean static cards on reduced motion, missing WebGL, or narrow touch screens.
  *
  * Adapted from Koimsurai/sora-to-ki (AGPL-3.0) HomeOrbit interaction language.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePageWebGL } from '../usePageWebGL';
 import {
-  BLOG_EVENTS,
+  DEFAULT_THEME,
   dispatchThemeChange,
   readDomThemeSnapshot,
   requestOpenCommandPalette,
@@ -19,8 +20,8 @@ import {
   subscribeThemeChange,
   type CelestialTheme,
   type ToolbarThemeSnapshot,
-} from '@xc-wiki/toolbar-sdk';
-import { SITE } from '@/site.config';
+} from '@xc-wiki/toolbar-core';
+import { ROBOSTUDIO_APP_ID, SITE } from '@/site.config';
 import { createCelestialScene, type CelestialSceneHandle, type ProjectedNode } from './celestialScene';
 import './CelestialHero.css';
 
@@ -39,10 +40,9 @@ interface CelestialHeroProps {
 }
 
 export default function CelestialHero({ orbits }: CelestialHeroProps) {
-  const [theme, setTheme] = useState<ToolbarThemeSnapshot>(() => readDomThemeSnapshot());
+  const [theme, setTheme] = useState<ToolbarThemeSnapshot>(DEFAULT_THEME);
   const [hovered, setHovered] = useState<number>(-1);
-  const [sceneState, setSceneState] = useState<'booting' | 'live' | 'fallback' | 'suspended'>('booting');
-  const [webglReleased, setWebglReleased] = useState(false);
+  const [sceneState, setSceneState] = useState<'booting' | 'live' | 'fallback'>('booting');
 
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<CelestialSceneHandle | null>(null);
@@ -52,35 +52,20 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
 
   // Sync with external theme toggles (e.g. SiteNav button or CommandPalette)
   useEffect(() => {
-    setTheme(readDomThemeSnapshot());
+    // Hydrate with the static text first. Initialize the scene with the saved theme immediately.
+    themeRef.current = readDomThemeSnapshot();
+    setTheme(themeRef.current);
     return subscribeThemeChange((next) => {
       setTheme(next);
       sceneRef.current?.setTheme(next.celestial, next.themeVariant);
     });
   }, []);
 
-  // Listen for WebGL context handoff when heavy tools (XC Robot) open on homepage
-  useEffect(() => {
-    const onRelease = () => {
-      setWebglReleased(true);
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
-      setSceneState('suspended');
-    };
-    const onRestore = () => {
-      setWebglReleased(false);
-    };
-    window.addEventListener(BLOG_EVENTS.WEBGL_RELEASE, onRelease);
-    window.addEventListener(BLOG_EVENTS.WEBGL_RESTORE, onRestore);
-    return () => {
-      window.removeEventListener(BLOG_EVENTS.WEBGL_RELEASE, onRelease);
-      window.removeEventListener(BLOG_EVENTS.WEBGL_RESTORE, onRestore);
-    };
-  }, []);
+  const webglSession = usePageWebGL(sceneRef);
 
   // Mount or remount Three.js scene
   useEffect(() => {
-    if (webglReleased) return;
+    if (webglSession === null || document.documentElement.hasAttribute('data-tool-webgl')) return;
     const host = canvasHostRef.current;
     if (!host) return;
 
@@ -120,10 +105,10 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
 
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
-      handle.dispose();
+      if (sceneRef.current === handle) handle.dispose();
       sceneRef.current = null;
     };
-  }, [orbits.length, webglReleased]);
+  }, [orbits.length, webglSession]);
 
   useEffect(() => {
     sceneRef.current?.setHoverIndex(hovered);
@@ -154,7 +139,7 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
   }, []);
 
   const info = SITE.celestials[theme.celestial];
-  const isLive3D = sceneState === 'live';
+  const isLive3D = webglSession !== null && sceneState === 'live';
 
   return (
     <section
@@ -164,8 +149,8 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
       {/* WebGL Canvas Host */}
       <div ref={canvasHostRef} className="chero-canvas" aria-hidden="true" />
 
-      {/* Suspended WebGL banner when XC Robot takes over GPU context on homepage */}
-      {sceneState === 'suspended' && (
+      {/* Suspended WebGL banner when XC-RoboStudio takes over GPU context on homepage */}
+      {webglSession === null && (
         <div className="chero-suspended">
           <span className="signal-dot" aria-hidden="true" />
           <span>首页 3D 天体已主动释放 WebGL 上下文，显存已让渡给当前工具工作台</span>
@@ -264,9 +249,9 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
             <button
               type="button"
               className="chero-quick-btn is-signal"
-              onClick={() => requestOpenToolbar({ appId: 'xc-robot', fullscreen: false })}
+              onClick={() => requestOpenToolbar({ appId: ROBOSTUDIO_APP_ID, fullscreen: false })}
             >
-              <span>拉起 XC Robot 工作台</span>
+              <span>拉起 XC-RoboStudio 工作台</span>
             </button>
           </div>
         </div>

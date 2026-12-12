@@ -14,13 +14,13 @@
  * - Every blueprint part is laid out with explicit clearances; parts only touch, never overlap.
  *
  * Lifecycle:
- * - Shares the single browser-cached `three` chunk with Homepage and XC Robot Workbench.
+ * - Shares the single browser-cached `three` chunk with Homepage and XC-RoboStudio.
  * - Supports real-time Earth Dawn / Earth Sunset / Rigel theme switching and deterministic `dispose()`
  *   for WebGL context handoff (`blog:webgl-release` / `blog:webgl-restore`).
  */
 
 import * as THREE from 'three';
-import type { ThemeVariant } from '@xc-wiki/toolbar-sdk';
+import type { ThemeVariant } from '@xc-wiki/toolbar-core';
 
 export type SchematicKind = 'laptop' | 'quadruped' | 'arm' | 'workstation';
 
@@ -54,6 +54,8 @@ export interface SetupBaySceneOptions {
   container: HTMLElement;
   items: BaySceneItem[];
   initialVariant: ThemeVariant;
+  /** A selection from the list, consumed when the doors finish opening. */
+  initialBay?: number;
   onPhaseChange?: (state: { selected: number; unfolded: boolean; busy: boolean }) => void;
   onProject?: (payload: { tags: ProjectedBayTag[]; callouts: ProjectedCallout[] }) => void;
 }
@@ -593,7 +595,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
   let busy = false;
   let ready = false;
   let unfolded = false;
-  let pendingBay: number | null = null;
+  let pendingBay: number | null = options.initialBay ?? null;
 
   let introK = 0;
   let doorsK = 0;
@@ -619,23 +621,38 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
   let pointerY = 0;
 
   let alive = true;
+  // Drive every transition from the scene's single render loop. Cancelling must
+  // interrupt the awaiting choreography, not advance it to the next arm pose.
+  const cancelled = Symbol('scene disposed');
+  const transitions = new Set<{ step(now: number): void; cancel(): void }>();
+
+  function start(action: Promise<void>) {
+    void action.catch(error => {
+      if (error !== cancelled) throw error;
+    });
+  }
 
   function tween(ms: number, fn: (t: number) => void): Promise<void> {
+    if (!alive) return Promise.reject(cancelled);
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduce || ms <= 0) {
       fn(1);
       return Promise.resolve();
     }
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       const t0 = performance.now();
-      const step = (now: number) => {
-        if (!alive) return resolve();
-        const k = clamp01((now - t0) / ms);
-        fn(k);
-        if (k < 1) requestAnimationFrame(step);
-        else resolve();
+      const transition = {
+        step(now: number) {
+          const k = clamp01((now - t0) / ms);
+          fn(k);
+          if (k === 1) {
+            transitions.delete(transition);
+            resolve();
+          }
+        },
+        cancel: () => reject(cancelled),
       };
-      requestAnimationFrame(step);
+      transitions.add(transition);
     });
   }
 
@@ -683,15 +700,14 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
   }
 
   function drainPending() {
-    if (pendingBay === null) return;
+    if (!alive || pendingBay === null) return;
     const next = pendingBay;
     pendingBay = null;
-    if (next === -1) void runCloseBay();
-    else void runOpenBay(next);
+    start(next === -1 ? runCloseBay() : runOpenBay(next));
   }
 
   async function runOpenBay(idx: number) {
-    if (idx < 0 || idx >= items.length) return;
+    if (!alive || idx < 0 || idx >= items.length) return;
     if (busy || !ready) {
       pendingBay = idx;
       return;
@@ -701,6 +717,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
     busy = true;
     onPhaseChange?.({ selected, unfolded: false, busy: true });
     if (selected >= 0) await stowCurrentBay();
+    if (!alive) return;
 
     selected = idx;
     onPhaseChange?.({ selected, unfolded: false, busy: true });
@@ -708,7 +725,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
     const slot = crate.basePos.clone();
 
     // 1. Unstow: raise the straight arm out of the bay (rotates in the z = -0.98 plane, outboard of crates)
-    void fadeSignal(0.95, 300);
+    start(fadeSignal(0.95, 300));
     await moveArmTo(READY_POSE, 340);
     // 2. Swing above the target crate, 3. descend vertically onto the grapple fixture
     await moveArmTo(ikPose(above(slot, HOVER_OFFSET)), 420);
@@ -734,7 +751,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
     await moveArmLinear(above(liftPos, GRAB_OFFSET), above(liftPos, HOVER_OFFSET), 200);
     await moveArmTo(READY_POSE, 380);
     await moveArmTo(STOW_POSE, 320);
-    void fadeSignal(0.3, 260);
+    start(fadeSignal(0.3, 260));
 
     // 6. Laser-scan sweep dissolves the crate into the rotatable 3D equipment blueprint
     blueprintModels.forEach((m, i) => {
@@ -751,6 +768,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
       crate.group.visible = k < 0.45;
       blueprintHost.scale.setScalar(0.35 + 0.65 * k);
     });
+    if (!alive) return;
     scanRingMat.opacity = 0;
 
     unfolded = true;
@@ -782,7 +800,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
     crate.group.visible = true;
 
     // Arm comes back: unstow → hover → vertical grapple
-    void fadeSignal(0.95, 260);
+    start(fadeSignal(0.95, 260));
     await moveArmTo(READY_POSE, 320);
     await moveArmTo(ikPose(above(liftPos, HOVER_OFFSET)), 380);
     await moveArmLinear(above(liftPos, HOVER_OFFSET), above(liftPos, GRAB_OFFSET), 200);
@@ -807,12 +825,13 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
     await moveArmLinear(above(slot, GRAB_OFFSET), above(slot, HOVER_OFFSET), 200);
     await moveArmTo(READY_POSE, 380);
     await moveArmTo(STOW_POSE, 320);
-    void fadeSignal(0, 260);
+    start(fadeSignal(0, 260));
 
     selected = -1;
   }
 
   async function runCloseBay() {
+    if (!alive) return;
     if (busy || !ready) {
       pendingBay = -1;
       return;
@@ -820,13 +839,14 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
     if (selected < 0) return;
     busy = true;
     await stowCurrentBay();
+    if (!alive) return;
     busy = false;
     onPhaseChange?.({ selected: -1, unfolded: false, busy: false });
     drainPending();
   }
 
   // Arrival: orbiter glides in, then doors open; selection is queued until the bay is fully open
-  void (async () => {
+  async function arrive() {
     await tween(820, (t) => {
       introK = easeOut(t);
     });
@@ -835,7 +855,8 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
     });
     ready = true;
     drainPending();
-  })();
+  }
+  start(arrive());
 
   const onPointerDown = (e: PointerEvent) => {
     if (!unfolded) return;
@@ -901,6 +922,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
   const animate = (now: number) => {
     if (!alive) return;
     rafId = requestAnimationFrame(animate);
+    for (const transition of transitions) transition.step(now);
     const dt = Math.min(0.05, (now - lastNow) / 1000);
     lastNow = now;
     simTime += dt;
@@ -990,10 +1012,10 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
 
   return {
     selectBay(idx) {
-      void runOpenBay(idx);
+      start(runOpenBay(idx));
     },
     closeBay() {
-      void runCloseBay();
+      start(runCloseBay());
     },
     setHoverBay(idx) {
       hovered = idx;
@@ -1008,12 +1030,16 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
       if (!alive) return;
       alive = false;
       cancelAnimationFrame(rafId);
+      pendingBay = null;
+      for (const transition of transitions) transition.cancel();
+      transitions.clear();
       resizeObserver.disconnect();
       container.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       for (const item of disposables) item.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
       if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement);
     },
   };

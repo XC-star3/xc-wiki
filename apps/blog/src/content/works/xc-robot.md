@@ -1,7 +1,7 @@
 ---
-name: "XC Robot Workbench"
+name: "XC-RoboStudio"
 tagline: "跨端四足与机械臂遥测控制工作台（Web / Tauri 2.0 共享内核）"
-description: "采用 Klein Workbench 高对比度工程视觉体系，整合 3D 姿态感知画布、关节力矩监控、MediaMTX WebRTC 图传对接与边缘分级鉴权；通过 @xc-wiki/toolbar-sdk 以 react-component 模式无缝嵌入博客工具栏。"
+description: "采用 Klein Workbench 高对比度工程视觉体系，整合 3D 姿态感知画布、关节力矩监控、MediaMTX WebRTC 图传对接与边缘分级鉴权。博客通过适配器按需加载独立工作台，并同步当前主题。"
 year: 2026
 createdAt: "2026.06"
 status: active
@@ -17,5 +17,5 @@ languages:
 commits: 340
 stars: 42
 featured: true
-toolbarAppId: "xc-robot"
+toolbarAppId: "xc-robostudio"
 ---

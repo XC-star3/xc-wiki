@@ -4,12 +4,12 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { usePageWebGL } from '../usePageWebGL';
 import {
-  BLOG_EVENTS,
   readDomThemeSnapshot,
   subscribeThemeChange,
   type ToolbarThemeSnapshot,
-} from '@xc-wiki/toolbar-sdk';
+} from '@xc-wiki/toolbar-core';
 import {
   createSetupBayScene,
   type ProjectedBayTag,
@@ -43,19 +43,18 @@ interface SetupBay3DProps {
 }
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
+const overview = { selected: -1, unfolded: false, busy: false };
 
 export default function SetupBay3D({ sheets }: SetupBay3DProps) {
   const [theme, setTheme] = useState<ToolbarThemeSnapshot>(() => readDomThemeSnapshot());
-  const [selected, setSelected] = useState<number>(-1);
-  const [unfolded, setUnfolded] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [{ selected, unfolded, busy }, setPhase] = useState(overview);
   const [hotRegion, setHotRegion] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'bay3d' | 'list'>('bay3d');
-  const [webglReleased, setWebglReleased] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<SetupBaySceneHandle | null>(null);
+  const listSelection = useRef<{ index: number; session: number } | null>(null);
   const tagRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const calloutRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const themeRef = useRef(theme);
@@ -70,27 +69,15 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
     });
   }, []);
 
-  // WebGL context handoff when XC Robot Workbench opens on /setup
-  useEffect(() => {
-    const onRelease = () => {
-      setWebglReleased(true);
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
-    };
-    const onRestore = () => {
-      setWebglReleased(false);
-    };
-    window.addEventListener(BLOG_EVENTS.WEBGL_RELEASE, onRelease);
-    window.addEventListener(BLOG_EVENTS.WEBGL_RESTORE, onRestore);
-    return () => {
-      window.removeEventListener(BLOG_EVENTS.WEBGL_RELEASE, onRelease);
-      window.removeEventListener(BLOG_EVENTS.WEBGL_RESTORE, onRestore);
-    };
-  }, []);
+  const webglSession = usePageWebGL(sceneRef);
 
   // Mount Three.js 3D Payload Bay scene
   useEffect(() => {
-    if (viewMode !== 'bay3d' || webglReleased) return;
+    const selection = listSelection.current;
+    listSelection.current = null;
+    setPhase(overview);
+    setHotRegion(null);
+    if (viewMode !== 'bay3d' || webglSession === null || document.documentElement.hasAttribute('data-tool-webgl')) return;
     const host = stageRef.current;
     if (!host) return;
 
@@ -102,13 +89,14 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
         specs: s.specs.map((sp) => ({ partNo: sp.partNo, region: sp.region })),
       })),
       initialVariant: themeRef.current.themeVariant,
+      initialBay: selection?.session === webglSession ? selection.index : undefined,
       onPhaseChange: (next) => {
-        setSelected(next.selected);
-        setUnfolded(next.unfolded);
-        setBusy(next.busy);
+        if (sceneRef.current !== handle) return;
+        setPhase(next);
         if (!next.unfolded) setHotRegion(null);
       },
       onProject: ({ tags, callouts }: { tags: ProjectedBayTag[]; callouts: ProjectedCallout[] }) => {
+        if (sceneRef.current !== handle) return;
         tags.forEach((pt, idx) => {
           const el = tagRefs.current[idx];
           if (!el) return;
@@ -134,10 +122,10 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
 
     sceneRef.current = handle;
     return () => {
-      handle.dispose();
+      if (sceneRef.current === handle) handle.dispose();
       sceneRef.current = null;
     };
-  }, [sheets, viewMode, webglReleased]);
+  }, [sheets, viewMode, webglSession]);
 
   useEffect(() => {
     sceneRef.current?.setHotRegion(hotRegion);
@@ -147,6 +135,7 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
   useEffect(() => {
     if (viewMode !== 'bay3d') return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || document.querySelector('#xc-toolbar-portal [role="dialog"]')) return;
       if (e.key === 'Escape' && selected >= 0) {
         sceneRef.current?.closeBay();
       } else if (e.key === 'ArrowRight' && selected >= 0) {
@@ -197,7 +186,7 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
         <div className="su3d-viewport">
           <div ref={stageRef} className="su3d-canvas-host" />
 
-          {webglReleased && (
+          {webglSession === null && (
             <div className="su3d-suspended">
               <span className="signal-dot" aria-hidden="true" />
               <span>3D 货舱已让渡 WebGL 上下文给当前工具工作台，关闭工作台后自动恢复</span>
@@ -205,7 +194,7 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
           )}
 
           {/* Projected Crate Callout Tags (Overview mode) */}
-          <div className="su3d-tags" role="navigation" aria-label="货舱载荷选择">
+          <div key={webglSession} className="su3d-tags" role="navigation" aria-label="货舱载荷选择">
             {sheets.map((s, idx) => (
               <button
                 key={s.id}
@@ -363,9 +352,11 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
                 <button
                   type="button"
                   className="su3d-btn is-signal"
+                  disabled={webglSession === null}
                   onClick={() => {
+                    if (webglSession === null) return;
+                    listSelection.current = { index: idx, session: webglSession };
                     setViewMode('bay3d');
-                    window.setTimeout(() => sceneRef.current?.selectBay(idx), 450);
                   }}
                 >
                   在 3D 货舱中机械臂抓取展开 ↗

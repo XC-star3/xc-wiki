@@ -1,5 +1,5 @@
 ---
-import { NAV_ITEMS, SITE } from '@/site.config';
+import { NAV_ITEMS, ROBOSTUDIO_APP_ID, SITE } from '@/site.config';
 
 interface Props {
   activeNav?: 'home' | 'notes' | 'works' | 'setup' | 'about';
@@ -58,12 +58,12 @@ const { activeNav = 'home' } = Astro.props;
         <button
           type="button"
           class="snav-btn is-accent"
-          data-toolbar-trigger="xc-robot"
-          aria-label="打开 XC Robot 工具栏工作台"
-          title="按需拉起 XC Robot 工作台"
+          data-toolbar-trigger={ROBOSTUDIO_APP_ID}
+          aria-label="打开 XC-RoboStudio 工具栏工作台"
+          title="按需拉起 XC-RoboStudio 工作台"
         >
           <span class="signal-dot" aria-hidden="true"></span>
-          <span>XC ROBOT</span>
+          <span>XC-RoboStudio</span>
         </button>
       </div>
     </div>
@@ -103,7 +103,6 @@ const { activeNav = 'home' } = Astro.props;
             earthTime: earthTime,
             colorScheme: scheme,
             themeVariant: next === 'rigel' ? 'rigel' : earthTime === 'sunset' ? 'earth-sunset' : 'earth-dawn',
-            workbenchScheme: scheme,
           },
         }),
       );

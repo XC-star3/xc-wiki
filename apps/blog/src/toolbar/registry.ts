@@ -1,20 +1,23 @@
-import { ToolbarRegistry, type IframeSandboxConfig } from '@xc-wiki/toolbar-sdk';
+import { ToolbarRegistry, type IframeSandboxConfig } from '@xc-wiki/toolbar-core';
+import { ROBOSTUDIO_APP_ID } from '../site.config';
 
 export const toolbarRegistry = new ToolbarRegistry();
 
 // 1. Primary native React workbench (shares three.js chunk & Klein Workbench theme tokens)
 toolbarRegistry.register({
-  id: 'xc-robot',
-  name: 'XC Robot 工作台',
-  shortLabel: 'XC ROBOT',
-  description: '四足与机械臂遥测面板、3D 姿态感知画布与边缘分级鉴权（react-component 模式）',
-  keywords: ['robot', 'xc', 'telemetry', 'webrtc', '3d', '机器人', '工作台'],
+  id: ROBOSTUDIO_APP_ID,
+  name: 'XC-RoboStudio 工作台',
+  shortLabel: 'ROBOSTUDIO',
+  description: 'WebGL2 3D 感知、WHEP 低延迟图传、MCAP 按需回放与 ESA 边缘分级鉴权（react-component 模式）',
+  keywords: ['robot', 'robostudio', 'xc', 'telemetry', 'webrtc', 'whep', 'mcap', '3d', '机器人', '工作台'],
   icon: 'robot',
   mountMode: 'react-component',
-  defaultWidth: 520,
+  defaultWidth: 1160,
   allowFullscreen: true,
+  defaultFullscreen: true,
   requiresWebGL: true,
-  loader: () => import('@xc-wiki/xc-workbench'),
+  passHostProps: true,
+  loader: () => import('./adapters/robostudio/RoboStudioAdapter'),
 });
 
 // 2. Reference iframe-sandbox micro-app demonstrating postMessage theme synchronization
@@ -32,5 +35,6 @@ toolbarRegistry.register({
   loader: async (): Promise<IframeSandboxConfig> => ({
     src: '/tools/sandbox-demo.html',
     sandbox: 'allow-scripts',
+    syncTheme: true,
   }),
 });

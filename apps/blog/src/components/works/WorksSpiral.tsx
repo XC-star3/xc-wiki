@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { requestOpenToolbar, subscribeThemeChange } from '@xc-wiki/toolbar-sdk';
+import { requestOpenToolbar, subscribeThemeChange } from '@xc-wiki/toolbar-core';
 import {
   buildWorkBodies,
   createWorksSpiral,

@@ -1,20 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BLOG_EVENTS,
-  createIframeThemeMessage,
   dispatchThemeChange,
   readDomThemeSnapshot,
   subscribeThemeChange,
   type CelestialTheme,
   type EarthTimeTheme,
-  type IframeSandboxConfig,
   type OpenToolbarDetail,
-  type ReactToolbarModule,
-  type ToolbarAppManifest,
-  type ToolbarAppProps,
   type ToolbarThemeSnapshot,
-} from '@xc-wiki/toolbar-sdk';
+} from '@xc-wiki/toolbar-core';
 import { toolbarRegistry } from './registry';
+import { ReactHost, ToolBoundary } from './hosts/ReactHost';
+import { IframeHost } from './hosts/IframeHost';
+import { WebComponentHost } from './hosts/WebComponentHost';
+import { ToolLifecycle, type ToolState } from './runtime/lifecycle';
 import './ToolbarShell.css';
 
 interface SearchHit {
@@ -51,7 +50,7 @@ type PagefindModule = {
 
 export interface ToolbarController {
   openToolbar: (detail?: OpenToolbarDetail) => void;
-  openCommandPalette: () => void;
+  openCommandPalette: (toggle?: boolean) => void;
 }
 
 interface ToolbarShellProps {
@@ -85,15 +84,12 @@ export default function ToolbarShell({ onReady }: ToolbarShellProps) {
   const apps = useMemo(() => toolbarRegistry.list(), []);
   const [theme, setTheme] = useState<ToolbarThemeSnapshot>(() => readDomThemeSnapshot());
 
-  // Drawer state
-  const [activeAppId, setActiveAppId] = useState<string | null>(null);
+  const [state, setState] = useState<ToolState | null>(null);
+  const [runtime] = useState(() => new ToolLifecycle(setState));
   const [expanded, setExpanded] = useState(false);
-  const [loadingApp, setLoadingApp] = useState(false);
-  const [loadedReactComp, setLoadedReactComp] = useState<ComponentType<ToolbarAppProps> | null>(null);
-  const [loadedIframeCfg, setLoadedIframeCfg] = useState<IframeSandboxConfig | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const webglReleasedRef = useRef(false);
+  const activeManifest = state?.manifest;
+  const closeToolbar = runtime.close;
+  useEffect(() => runtime.dispose, [runtime]);
 
   // Command palette state
   const [cmdkOpen, setCmdkOpen] = useState(false);
@@ -105,117 +101,44 @@ export default function ToolbarShell({ onReady }: ToolbarShellProps) {
   const fallbackIndexRef = useRef<FallbackRecord[] | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const activeManifest: ToolbarAppManifest | undefined = activeAppId
-    ? toolbarRegistry.get(activeAppId)
-    : undefined;
+  useEffect(() => subscribeThemeChange(setTheme), []);
 
-  // Keep synced with two-layer theme changes
-  useEffect(() => {
-    setTheme(readDomThemeSnapshot());
-    return subscribeThemeChange((next) => {
-      setTheme(next);
-      if (iframeRef.current?.contentWindow) {
-        iframeRef.current.contentWindow.postMessage(createIframeThemeMessage(next), '*');
-      }
-    });
-  }, []);
+  const openToolbar = useCallback((detail: OpenToolbarDetail = {}) => {
+    const manifest = detail.appId ? toolbarRegistry.get(detail.appId) : apps[0];
+    if (!manifest) return;
+    setCmdkOpen(false);
+    setExpanded(!!manifest.allowFullscreen && (detail.fullscreen ?? !!manifest.defaultFullscreen));
+    runtime.open(manifest);
+  }, [apps, runtime]);
 
-  const releaseHomepageWebGL = useCallback(() => {
-    if (!webglReleasedRef.current) {
-      webglReleasedRef.current = true;
-      window.dispatchEvent(new CustomEvent(BLOG_EVENTS.WEBGL_RELEASE));
-    }
-  }, []);
-
-  const restoreHomepageWebGL = useCallback(() => {
-    if (webglReleasedRef.current) {
-      webglReleasedRef.current = false;
-      window.dispatchEvent(new CustomEvent(BLOG_EVENTS.WEBGL_RESTORE));
-    }
-  }, []);
-
-  const closeToolbar = useCallback(() => {
-    setActiveAppId(null);
-    setExpanded(false);
-    setLoadedReactComp(null);
-    setLoadedIframeCfg(null);
-    setLoadError(null);
-    restoreHomepageWebGL();
-  }, [restoreHomepageWebGL]);
-
-  const openToolbar = useCallback(
-    async (detail: OpenToolbarDetail = {}) => {
-      const targetId = detail.appId ?? apps[0]?.id;
-      if (!targetId) return;
-      const manifest = toolbarRegistry.get(targetId);
-      if (!manifest) return;
-
-      setCmdkOpen(false);
-      setActiveAppId(manifest.id);
-      setExpanded(Boolean(detail.fullscreen));
-      setLoadingApp(true);
-      setLoadError(null);
-      setLoadedReactComp(null);
-      setLoadedIframeCfg(null);
-
-      // Coordinate WebGL memory handoff with homepage 3D scene BEFORE mounting heavy GPU tools
-      if (manifest.requiresWebGL) {
-        releaseHomepageWebGL();
-      } else {
-        restoreHomepageWebGL();
-      }
-
-      try {
-        const mod = await manifest.loader();
-        if (manifest.mountMode === 'react-component') {
-          const reactMod = mod as ReactToolbarModule;
-          setLoadedReactComp(() => reactMod.default as ComponentType<ToolbarAppProps>);
-        } else if (manifest.mountMode === 'iframe-sandbox') {
-          setLoadedIframeCfg(mod as IframeSandboxConfig);
-        } else {
-          setLoadError(`mountMode "${manifest.mountMode}" 已预留扩展接口，尚未注册自定义元素适配器。`);
-        }
-      } catch (err) {
-        setLoadError(`工具模块加载失败：${err instanceof Error ? err.message : String(err)}`);
-      } finally {
-        setLoadingApp(false);
-      }
-    },
-    [apps, releaseHomepageWebGL, restoreHomepageWebGL],
-  );
-
-  const openCommandPalette = useCallback(() => {
-    setCmdkOpen(true);
+  const openCommandPalette = useCallback((toggle = false) => {
+    setCmdkOpen(open => toggle ? !open : true);
     setQuery('');
     setSelectedIdx(0);
-    window.setTimeout(() => inputRef.current?.focus(), 20);
   }, []);
 
   useEffect(() => {
-    onReady({
-      openToolbar: (detail) => void openToolbar(detail),
-      openCommandPalette,
-    });
+    if (cmdkOpen) inputRef.current?.focus();
+  }, [cmdkOpen]);
+
+  useEffect(() => {
+    onReady({ openToolbar, openCommandPalette });
   }, [onReady, openToolbar, openCommandPalette]);
 
-  // Global keyboard shortcuts (Ctrl+K / Cmd+K & Escape)
+  // Ctrl+K is handled only by the lightweight bootstrap, including on first load.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCmdkOpen((open) => {
-          const next = !open;
-          if (next) window.setTimeout(() => inputRef.current?.focus(), 20);
-          return next;
-        });
-      } else if (e.key === 'Escape') {
-        if (cmdkOpen) setCmdkOpen(false);
-        else if (activeAppId) closeToolbar();
-      }
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+      if (cmdkOpen) setCmdkOpen(false);
+      else if (activeManifest) closeToolbar();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [cmdkOpen, activeAppId, closeToolbar]);
+    window.addEventListener(BLOG_EVENTS.CLOSE_TOOLBAR, closeToolbar);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener(BLOG_EVENTS.CLOSE_TOOLBAR, closeToolbar);
+    };
+  }, [cmdkOpen, activeManifest, closeToolbar]);
 
   // Search Pagefind (production static index) with automatic fallback to /search-index.json (dev server)
   useEffect(() => {
@@ -312,23 +235,23 @@ export default function ToolbarShell({ onReady }: ToolbarShellProps) {
 
     // 2. Registered Toolbar Apps
     for (const app of apps) {
-      const hay = `${app.name} ${app.description} ${(app.keywords ?? []).join(' ')}`;
+      const hay = `${app.id} ${app.name} ${app.description ?? ''} ${(app.keywords ?? []).join(' ')}`;
       if (matchText(hay)) {
         list.push({
           id: `tool:${app.id}`,
           group: 'TOOLS',
           title: `打开 ${app.name}`,
           subtitle: app.description,
-          meta: app.mountMode.toUpperCase(),
-          run: () => void openToolbar({ appId: app.id, fullscreen: false }),
+          meta: app.defaultFullscreen ? 'FULLSCREEN' : app.mountMode.toUpperCase(),
+          run: () => void openToolbar({ appId: app.id }),
         });
         if (app.allowFullscreen) {
           list.push({
             id: `tool-fs:${app.id}`,
             group: 'TOOLS',
-            title: `全屏展开 ${app.name}`,
-            meta: 'FULLSCREEN',
-            run: () => void openToolbar({ appId: app.id, fullscreen: true }),
+            title: app.defaultFullscreen ? `抽屉模式打开 ${app.name}` : `全屏展开 ${app.name}`,
+            meta: app.defaultFullscreen ? 'DRAWER' : 'FULLSCREEN',
+            run: () => void openToolbar({ appId: app.id, fullscreen: !app.defaultFullscreen }),
           });
         }
       }
@@ -399,7 +322,9 @@ export default function ToolbarShell({ onReady }: ToolbarShellProps) {
     }
   };
 
-  const ActiveReactComponent = loadedReactComp;
+  const failTool = useCallback((error: Error) => {
+    if (state) runtime.fail(state.manifest, state.revision, error);
+  }, [runtime, state]);
 
   return (
     <>
@@ -416,7 +341,7 @@ export default function ToolbarShell({ onReady }: ToolbarShellProps) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onInputKeyDown}
-                placeholder="搜索手记全文、启动 XC Robot 工作台或切换天体主题…"
+                placeholder="搜索手记、启动工具或切换天体主题…"
                 aria-label="输入搜索词或指令"
               />
               <kbd>ESC</kbd>
@@ -464,14 +389,14 @@ export default function ToolbarShell({ onReady }: ToolbarShellProps) {
 
             <div className="cmdk-foot">
               <span>↑↓ 选择 · ENTER 执行 · ESC 关闭</span>
-              <span>@xc-wiki/toolbar-sdk + Pagefind</span>
+              <span>@xc-wiki/toolbar-core + Pagefind</span>
             </div>
           </div>
         </div>
       )}
 
       {/* ── On-Demand Toolbar Drawer / Fullscreen Workbench Host ── */}
-      {activeManifest && (
+      {state && activeManifest && (
         <div className={`tb-layer ${expanded ? 'is-fullscreen' : ''}`} role="dialog" aria-label={activeManifest.name}>
           <div className="tb-scrim" onClick={closeToolbar} aria-hidden="true" />
           <aside
@@ -487,7 +412,9 @@ export default function ToolbarShell({ onReady }: ToolbarShellProps) {
                     role="tab"
                     aria-selected={app.id === activeManifest.id}
                     className={`tb-tab ${app.id === activeManifest.id ? 'is-active' : ''}`}
-                    onClick={() => void openToolbar({ appId: app.id, fullscreen: expanded })}
+                    onClick={() => {
+                      if (app.id !== activeManifest.id) openToolbar({ appId: app.id, fullscreen: expanded });
+                    }}
                   >
                     <span className="tb-tab-dot" aria-hidden="true" />
                     <span>{app.shortLabel ?? app.name}</span>
@@ -507,30 +434,23 @@ export default function ToolbarShell({ onReady }: ToolbarShellProps) {
             </header>
 
             <div className="tb-body">
-              {loadingApp && <div className="tb-state">正在按需加载 {activeManifest.name} 分片…</div>}
-              {loadError && <div className="tb-state is-err">{loadError}</div>}
-
-              {!loadingApp && !loadError && activeManifest.mountMode === 'react-component' && ActiveReactComponent && (
-                <ActiveReactComponent
-                  theme={theme}
-                  expanded={expanded}
-                  onToggleExpand={() => setExpanded((v) => !v)}
-                  onClose={closeToolbar}
-                />
+              {state.status === 'loading' && <div className="tb-state" role="status">正在加载 {activeManifest.name}…</div>}
+              {state.status === 'failed' && (
+                <div className="tb-state is-err" role="alert">
+                  <p>工具加载失败，{state.message}</p>
+                  <button type="button" className="tb-ctrl-btn" onClick={() => runtime.open(activeManifest)}>重试</button>
+                </div>
               )}
-
-              {!loadingApp && !loadError && activeManifest.mountMode === 'iframe-sandbox' && loadedIframeCfg && (
-                <iframe
-                  ref={iframeRef}
-                  src={loadedIframeCfg.src}
-                  sandbox={loadedIframeCfg.sandbox ?? 'allow-scripts'}
-                  allow={loadedIframeCfg.allow}
-                  title={activeManifest.name}
-                  className="tb-iframe"
-                  onLoad={() => {
-                    iframeRef.current?.contentWindow?.postMessage(createIframeThemeMessage(theme), '*');
-                  }}
-                />
+              {state.status === 'ready' && (
+                <ToolBoundary key={state.revision} onError={failTool}>
+                  {state.tool.kind === 'react' && <ReactHost tool={state.tool} host={{
+                    theme, expanded, onClose: closeToolbar,
+                    onToggleExpand: () => activeManifest.allowFullscreen && setExpanded(v => !v),
+                  }} />}
+                  {state.tool.kind === 'frame' && <IframeHost config={state.tool.config}
+                    title={activeManifest.name} theme={theme} onError={failTool} />}
+                  {state.tool.kind === 'element' && <WebComponentHost config={state.tool.config} theme={theme} />}
+                </ToolBoundary>
               )}
             </div>
           </aside>

@@ -1,52 +1,42 @@
 ---
-// Ultra-lightweight Pure MPA bootstrapper (~1 KB vanilla JS).
-// Keeps React, Pagefind client, and XC Robot Workbench completely unloaded on article pages
+// Pure MPA bootstrapper.
+// Keeps React, Pagefind client, and XC-RoboStudio completely unloaded on article pages
 // until the visitor presses Ctrl+K / Cmd+K or clicks a toolbar trigger.
 ---
 
 <div id="xc-toolbar-portal" data-pagefind-ignore></div>
+<div id="xc-toolbar-error" role="alert" data-pagefind-ignore hidden>
+  工具栏加载失败
+  <button type="button" data-retry>重试</button>
+  <button type="button" data-dismiss>关闭</button>
+</div>
 
 <script>
-  import type { OpenToolbarDetail } from '@xc-wiki/toolbar-sdk';
+  import { installToolbarBootstrap } from './bootstrap';
 
-  let runtimePromise: Promise<typeof import('./mountToolbar')> | null = null;
-  function loadRuntime() {
-    runtimePromise ??= import('./mountToolbar');
-    return runtimePromise;
+  installToolbarBootstrap(
+    document.getElementById('xc-toolbar-error')!,
+    () => import('./mountToolbar'),
+  );
+</script>
+
+<style>
+  #xc-toolbar-error {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-overlay);
+    padding: 0.75rem 1rem;
+    background: var(--veil-3);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    white-space: nowrap;
   }
 
-  document.addEventListener('click', (event) => {
-    const target = event.target as HTMLElement | null;
-    if (!target) return;
-
-    const cmdkBtn = target.closest<HTMLElement>('[data-cmdk-trigger]');
-    if (cmdkBtn) {
-      event.preventDefault();
-      void loadRuntime().then((mod) => mod.openCommandPalette());
-      return;
-    }
-
-    const toolbarBtn = target.closest<HTMLElement>('[data-toolbar-trigger]');
-    if (toolbarBtn) {
-      event.preventDefault();
-      const appId = toolbarBtn.getAttribute('data-toolbar-trigger') || undefined;
-      void loadRuntime().then((mod) => mod.openToolbar({ appId }));
-    }
-  });
-
-  window.addEventListener('keydown', (event) => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-      event.preventDefault();
-      void loadRuntime().then((mod) => mod.openCommandPalette());
-    }
-  });
-
-  window.addEventListener('blog:open-cmdk', () => {
-    void loadRuntime().then((mod) => mod.openCommandPalette());
-  });
-
-  window.addEventListener('blog:open-toolbar', (event) => {
-    const detail = (event as CustomEvent<OpenToolbarDetail>).detail;
-    void loadRuntime().then((mod) => mod.openToolbar(detail));
-  });
-</script>
+  #xc-toolbar-error button {
+    color: var(--signal);
+    margin-left: 0.75rem;
+    cursor: pointer;
+  }
+</style>

@@ -2,7 +2,7 @@
 .cmdk-backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--z-overlay);
+  z-index: calc(var(--z-overlay) + 1);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -202,7 +202,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding: 0 var(--space-3);
-  height: 44px;
+  height: 38px;
   border-bottom: 1px solid var(--line);
   background: var(--veil-3);
 }
@@ -268,6 +268,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .tb-state {
@@ -287,3 +288,6 @@
   height: 100%;
   border: 0;
 }
+
+.tb-element { flex: 1; min-height: 0; overflow: auto; }
+.tb-element > * { display: block; height: 100%; }
