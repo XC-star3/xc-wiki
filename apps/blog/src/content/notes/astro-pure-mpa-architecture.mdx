@@ -19,7 +19,7 @@ import { Note, Annot, Spoiler, FileTree, CodeTabs, DiffBlock } from '@xc-wiki/sh
 
 ## Monorepo 目录与单向依赖边界
 
-为了保证阿里云 ESA Pages 能够解析 pnpm Workspace 依赖，同时让 `packages/xc-core` 与 `packages/xc-workbench` 独立复用于桌面端（Tauri 2.0），我们严格约束依赖方向为 `apps/blog -> packages/*`：
+博客维护工具栏和站点组件。机器人工作台由独立的 XC-RoboStudio 仓库开发，桌面端和 Web 端共用同一份源码。博客通过适配器加载带版本号的 React 发布包，因此 ESA Pages 只需检出博客仓库就能构建。
 
 <FileTree
   title="XC.WIKI WORKSPACE"
@@ -40,10 +40,9 @@ import { Note, Annot, Spoiler, FileTree, CodeTabs, DiffBlock } from '@xc-wiki/sh
       children: [
         { name: "toolbar-core/", note: "注册协议、双层主题广播与 WebGL 让渡事件" },
         { name: "shared-ui/", note: "双层 CSS Token 与零客户端 JS MDX 块" },
-        { name: "xc-core/", note: "XC-RoboStudio 核心数据模型与安全守护" },
-        { name: "xc-workbench/", note: "Klein Workbench 前端工作台" },
       ],
     },
+    { name: "vendor/robostudio/", note: "Core、Studio 发布包与 SHA256SUMS" },
     { name: "esa.jsonc", note: "仓库根目录构建与路由策略", highlight: true },
   ]}
 />

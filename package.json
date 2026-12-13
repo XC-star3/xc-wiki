@@ -14,7 +14,8 @@
     "build:timings": "pnpm --filter blog build -- --timings",
     "preview": "pnpm --filter blog preview",
     "typecheck": "pnpm -r typecheck",
-    "test": "vitest run"
+    "test": "vitest run",
+    "update:robostudio": "node apps/blog/scripts/update-robostudio.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

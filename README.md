@@ -14,7 +14,7 @@
 
 将已有网页、React 默认组件或自定义元素登记到 [工具注册表](apps/blog/src/toolbar/registry.ts)，即可从工具栏和命令面板启动。工具本身无需安装博客依赖。需要主题映射、授权服务等联动时，可以在博客侧增加适配器。
 
-[工具接入指南](docs/tool-integration.md) 提供三种配置示例、生命周期说明、XC-RoboStudio 独立挂载方法和后续迁移步骤。首页天体和装备页场景保留在博客展示层，声明 `requiresWebGL` 的工具打开时，页面让出图形上下文，关闭或加载失败后恢复。
+[工具接入指南](docs/tool-integration.md) 提供三种配置示例、生命周期说明、XC-RoboStudio 独立挂载方法和版本升级步骤。首页天体和装备页场景保留在博客展示层，声明 `requiresWebGL` 的工具打开时，页面让出图形上下文，关闭或加载失败后恢复。
 
 ## 目录结构
 
@@ -29,13 +29,27 @@
 │       └── astro.config.mjs
 ├── packages/
 │   ├── toolbar-core/               # 工具栏统一注册契约、双层主题同步与 WebGL 生命周期协议
-│   ├── shared-ui/                  # 设计变量 Token 与零客户端 JS 构建期 MDX 组件
-│   ├── xc-core/                    # XC-RoboStudio 领域模型、通信、遥测与 MCAP 回放
-│   └── xc-workbench/               # XC-RoboStudio 独立 React 组件、Dockview、3D 感知与 Worker
+│   └── shared-ui/                  # 设计变量 Token 与零客户端 JS 构建期 MDX 组件
+├── vendor/robostudio/              # Core 和 Studio 的版本化发布包与 SHA256SUMS
 ├── esa.jsonc                       # 阿里云 ESA Pages 根目录构建配置
 ├── pnpm-workspace.yaml
 └── package.json
 ```
+
+## 更新 XC-RoboStudio
+
+博客随仓库保存 [XC-RoboStudio](https://github.com/XC-star3/XC-RoboStudio) 的 Core 和 Studio 发布包。首次接入版本为 `1.0.1`。只检出本仓库即可用 `pnpm install --frozen-lockfile` 构建，ESA 无需检出工具仓库。
+
+在独立仓库运行 `pnpm pack:web`，然后在博客根目录运行以下命令。参数也可以指向下载并核实来源的 Release 文件目录。
+
+```bash
+pnpm update:robostudio -- ../XC-RoboStudio/release-artifacts
+pnpm test
+pnpm typecheck
+pnpm build
+```
+
+将发布包、校验文件、应用依赖、工作区配置和锁文件一起提交。详见[版本升级与回退](docs/tool-integration.md#版本升级与回退)。
 
 ## 常用开发命令
 
@@ -52,7 +66,7 @@ pnpm --filter blog build
 # 排查 Astro 7.4 构建期各环节耗时
 pnpm --filter blog build -- --timings
 
-# 运行工具宿主、工作台和核心库回归测试
+# 运行工具宿主和 RoboStudio 接入回归测试
 pnpm test
 
 # 类型检查

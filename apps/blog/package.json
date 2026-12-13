@@ -18,12 +18,13 @@
     "@tailwindcss/vite": "^4.1.14",
     "@xc-wiki/shared-ui": "workspace:*",
     "@xc-wiki/toolbar-core": "workspace:*",
-    "@xc-wiki/xc-workbench": "workspace:*",
     "astro": "^7.4.13",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "tailwindcss": "^4.1.14",
-    "three": "^0.181.0"
+    "three": "^0.181.0",
+    "@xc-robostudio/core": "file:../../vendor/robostudio/xc-robostudio-core-1.0.1.tgz",
+    "@xc-robostudio/studio": "file:../../vendor/robostudio/xc-robostudio-studio-1.0.1.tgz"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.5",

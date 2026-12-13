@@ -1,18 +1,25 @@
 import type { ToolbarAppProps } from '@xc-wiki/toolbar-core';
-import { XcRoboStudio } from '@xc-wiki/xc-workbench';
+import { XcRoboStudio, type RobotAuthProvider } from '@xc-robostudio/studio';
+import '@xc-robostudio/studio/styles.css';
 import { requestRobotToken } from './edgeAuth';
 import { studioTheme } from './theme';
 
-export default function RoboStudioAdapter({ theme, onClose, onToggleExpand }: ToolbarAppProps) {
+const robotAuthProvider: RobotAuthProvider = {
+  label: 'ESA 边缘鉴权',
+  requestToken: requestRobotToken,
+};
+const presets = ['focus', 'quad', 'control-video', 'mcap-replay'] as const;
+
+export default function RoboStudioAdapter({ theme }: ToolbarAppProps) {
   return (
     <XcRoboStudio
       mode="embedded"
+      runtime="web"
       initialTransport="mock"
+      initialPreset="focus"
+      presetIds={presets}
       {...studioTheme(theme)}
-      requestToken={requestRobotToken}
-      authLabel="ESA 边缘鉴权"
-      onClose={onClose}
-      onToggleExpand={onToggleExpand}
+      authProvider={robotAuthProvider}
     />
   );
 }

@@ -102,47 +102,33 @@ export default function ViewerAdapter({ theme, onClose }: ToolbarAppProps) {
 
 ## XC-RoboStudio
 
+[独立源码仓库](https://github.com/XC-star3/XC-RoboStudio) 统一维护工作台和机器人业务代码。博客根目录的 `vendor/robostudio/` 保存版本化的 Core、Studio 和 SHA256SUMS。首次迁移版本为 1.0.1，协议和档案版本不变。
+
 ```text
-apps/blog/src/toolbar  →  @xc-wiki/toolbar-core
-  └─ adapters/robostudio/RoboStudioAdapter
-       ├─ theme.ts 和 edgeAuth.ts  →  博客主题与 ESA 服务
-       └─ @xc-wiki/xc-workbench  →  @xc-wiki/xc-core
+ToolbarShell → ReactHost → RoboStudioAdapter
+                           ├── theme.ts 和 edgeAuth.ts
+                           └── @xc-robostudio/studio → @xc-robostudio/core
 ```
 
-在提供可用宽高的 React 容器中，直接挂载默认组件即可独立使用。
+以下示例在可用高度为 100dvh 的容器里嵌入工作台。Web 应用使用 React 18.3 或 19，构建时需要保留包内的 Worker 资源。组件支持默认导出和命名导出。
 
 ```tsx
-import XcRoboStudio from '@xc-wiki/xc-workbench';
+import XcRoboStudio from '@xc-robostudio/studio';
+import '@xc-robostudio/studio/styles.css';
 
 export default function App() {
-  return <div style={{ height: '100dvh' }}><XcRoboStudio /></div>;
+  return <div style={{ height: '100dvh' }}><XcRoboStudio mode="embedded" /></div>;
 }
 ```
 
-- 默认使用 Mock 仿真，跟随系统深浅色。没有 `requestToken` 时隐藏宿主授权入口，保留档案配置和本地回放。`initialTransport="replay"` 可直接打开回放模式。
-- 博客使用 [RoboStudioAdapter](../apps/blog/src/toolbar/adapters/robostudio/RoboStudioAdapter.tsx) 注入 `colorScheme`、`themeLabel`、`authLabel`、`requestToken` 和窗口回调。清晨与夕阳映射为浅色，参宿七映射为深色。`mode="embedded"` 时由工具栏绘制窗口按钮。
-- 本地预览没有 ESA 服务时仍可使用 Mock 仿真。授权请求失败、返回的权限等级不匹配或凭证已过期时，适配器会报告错误，不会用模拟凭证替代边缘授权。
-- 注册 ID 为 `xc-robostudio`。原文章 URL、设备标识、`profile_store_v5` 和 `xc_robostudio_dockview_v2_` 布局键保持兼容。选择 MCAP 时自动应用回放布局，退出后恢复此前的非回放布局。
-- Mock 直接提供结构化数据。Foxglove 和 MCAP 走单一解码路径，Worker 不可用时在主线程异步处理。三维场景直接消费解码结果，仪表默认每 100 毫秒合并一次更新。回放首帧包含起始时间戳的全部消息，连续播放使用左开右闭区间，公开的 `emitWindow()` 保留闭区间查询。
+- [博客适配器](../apps/blog/src/toolbar/adapters/robostudio/RoboStudioAdapter.tsx) 在首次打开时加载，工具 ID 仍为 `xc-robostudio`。宿主负责关闭、抽屉和全屏。切换窗口尺寸或主题时保留同一工作台会话。文章 HTML 可能直接引用工作台样式，工作台 JS 仍按需加载。
+- `colorScheme` 和 `themeLabel` 将清晨与夕阳映射为浅色，参宿七映射为深色。嵌入模式只修改组件内的主题，未传主题时跟随系统。
+- `authProvider` 将设置面板中的授权入口连接到博客的 `/api/robot/token`。无 Provider 时隐藏入口。凭据和临时视频地址只保存在内存中，档案中已有的视频地址优先。授权失败可继续使用 Mock。
+- 博客保留主舞台、多窗格、控车图传和回放四个预设，默认使用主舞台。原有 `profile_store_v5` 与 `xc_robostudio_dockview_v2_` 布局键继续生效。退出 MCAP 回放后恢复原布局。
 
-### 后续迁移
+### 版本升级与回退
 
-1. 在独立 `XC-RoboStudio` 仓库确认组件和核心包的公开接口、React 兼容版本、样式作用域与 Worker 资源路径。
-2. 版本化发布后，在博客安装对应版本，替换适配器及授权类型的导入。计划包名为 `@xc-robostudio/studio` 和 `@xc-robostudio/core`，当前构建仍使用本地工作区包。
-3. 运行 `pnpm test`、`pnpm typecheck`、`pnpm build`。在 `pnpm preview` 中核对独立挂载、旧档案、三套主题、布局恢复、200 条示例消息和 WebGL 交接。确认没有其他调用方后再移除本地重复实现。
-
-## 本次重构的构建记录
-
-以下是同一工作区改造前后生产构建的独立 JS 分片字节数，已压缩代码，未使用 gzip 或 Brotli。共享代码可能在构建时移动到其他分片，单个分片的差值不能代表页面总下载量。
-
-| 分片 | 改造前 | 改造后 | 变化 |
-| --- | ---: | ---: | ---: |
-| `ToolbarBootstrap` | 2,795 | 3,912 | +1,117 |
-| `mountToolbar` | 11,167 | 13,775 | +2,608 |
-| `CelestialHero` | 24,447 | 23,423 | −1,024 |
-| React DOM 客户端 | 211,109 | 211,109 | 0 |
-| `three.module` | 509,550 | 509,550 | 0 |
-| 工作台入口，现为 `RoboStudioAdapter` | 548,785 | 552,208 | +3,423 |
-| `telemetry.worker` | 74,693 | 74,702 | +9 |
-
-本次构建另有 `usePageWebGL` 564 字节、`messaging` 404 字节和 `site.config` 1,014 字节等共享分片。三篇文章的静态 HTML 都只直接引用 `ToolbarBootstrap` 这一份外部 JS，没有 React 岛屿，也没有预加载工作台或 Three.js 的 JS 分片。页面会直接加载 `mountToolbar` 和 `RoboStudioAdapter` 的样式表。Vite 仍会提示 Three.js 与工作台入口超过 500 kB。
+1. 在工具仓库统一更新版本，运行 `pnpm pack:web`。也可以取得同一发布版本的两个 tarball 与 SHA256SUMS。只使用可信来源，校验和用于验证文件一致性。
+2. 在博客根目录运行 `pnpm update:robostudio -- ../XC-RoboStudio/release-artifacts`。脚本核对包名、版本、Core 依赖和 SHA-256，替换发布包并更新应用依赖、工作区 Core 覆盖规则与锁文件。正常安装和部署无需此步骤。
+3. 运行 `pnpm install --frozen-lockfile`、`pnpm test`、`pnpm typecheck`、`pnpm build`。用 `pnpm preview` 验证工具入口、三套主题、旧布局、200 条内置消息及 WebGL 交接。提交同一次升级的所有文件。
+4. 回退时用上一版本完整的发布目录再次运行更新命令并复测。保留版本对应的源码和许可证，已发布的版本使用不可变产物。

@@ -9,8 +9,6 @@ export default defineConfig({
       '@': resolve(__dirname, 'apps/blog/src'),
       react: resolve(__dirname, 'apps/blog/node_modules/react'),
       'react-dom': resolve(__dirname, 'apps/blog/node_modules/react-dom'),
-      '@xc-wiki/xc-core': resolve(__dirname, 'packages/xc-core/src/index.ts'),
-      '@xc-wiki/xc-workbench': resolve(__dirname, 'packages/xc-workbench/src/index.tsx'),
       '@xc-wiki/toolbar-core': resolve(__dirname, 'packages/toolbar-core/src/index.ts'),
     },
   },
@@ -19,8 +17,6 @@ export default defineConfig({
     include: [
       'apps/blog/tests/**/*.test.{ts,tsx}',
       'packages/toolbar-core/tests/**/*.test.ts',
-      'packages/xc-core/tests/**/*.test.ts',
-      'packages/xc-workbench/tests/**/*.test.{ts,tsx}',
     ],
   },
 });

@@ -1,4 +1,4 @@
-import type { RobotAccessTier, RobotTokenGrant } from '@xc-wiki/xc-workbench';
+import type { RobotAccessTier, RobotTokenGrant } from '@xc-robostudio/studio';
 
 export async function requestRobotToken(
   tier: RobotAccessTier,
