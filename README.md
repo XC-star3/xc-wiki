@@ -53,7 +53,7 @@ pnpm build
 
 ## ESA 试部署
 
-使用 Node.js 22.23.4 或更高版本和 pnpm 12.23.0。将项目根目录设为 `/`，由 `esa.jsonc` 指定安装命令、构建命令、静态目录和函数入口。
+本地开发和 ESA 构建统一使用 Node.js 26.x 和 pnpm 12.23.0。将项目根目录设为 `/`，由 `esa.jsonc` 指定安装命令、构建命令、静态目录和函数入口。
 
 仅预览博客时可留空机器人相关变量。未配置 `ROBOT_SIGNING_SECRET` 时，令牌接口返回 503，博客和工作台仍可打开。启用运动控制还需单独配置 `ROBOT_CONTROL_PASSPHRASE`。请在 ESA 函数变量中设置真实值，勿提交到仓库。需要持久化阅读量和点赞时，请配置 EdgeKV 命名空间 `blog_stats`。
 
