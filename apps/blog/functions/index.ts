@@ -136,9 +136,18 @@ async function handleStats(request: Request, slug: string): Promise<Response> {
   return jsonResponse({ error: 'method_not_allowed' }, 405);
 }
 
+function isConfigured(value: string | undefined): value is string {
+  return !!value?.trim() && value.trim() !== 'change-me-in-esa-console';
+}
+
 async function handleRobotToken(request: Request, env: EsaEnv): Promise<Response> {
   if (request.method !== 'POST') {
     return jsonResponse({ error: 'method_not_allowed' }, 405);
+  }
+
+  const secret = env.ROBOT_SIGNING_SECRET;
+  if (!isConfigured(secret)) {
+    return jsonResponse({ error: 'signing_unavailable', message: '机器人授权服务尚未配置。' }, 503);
   }
 
   const clientIp =
@@ -162,7 +171,7 @@ async function handleRobotToken(request: Request, env: EsaEnv): Promise<Response
   // Strict tier separation: motion-control requires configured passphrase; readonly never elevates
   if (tier === 'motion-control') {
     const expected = env.ROBOT_CONTROL_PASSPHRASE;
-    if (!expected || body.passphrase !== expected) {
+    if (!isConfigured(expected) || body.passphrase !== expected) {
       return jsonResponse(
         {
           error: 'control_auth_required',
@@ -176,7 +185,6 @@ async function handleRobotToken(request: Request, env: EsaEnv): Promise<Response
   const ttlMs = tier === 'motion-control' ? 5 * 60 * 1000 : 15 * 60 * 1000;
   const now = Date.now();
   const expiresAt = now + ttlMs;
-  const secret = env.ROBOT_SIGNING_SECRET || 'dev-ephemeral-signing-secret';
 
   const token = await signShortToken(
     {

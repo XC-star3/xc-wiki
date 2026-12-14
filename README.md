@@ -6,7 +6,7 @@
 
 - **纯多页应用（Pure MPA）**：不引入客户端路由（`<ClientRouter />`），文章阅读页默认输出 **0 KB 客户端框架与路由 JS**；可选启用浏览器原生 CSS `@view-transition { navigation: auto; }`。
 - **首页按需 3D 天体主题系统**：仅在首页 `client:idle` 水合，提供「**地球（Earth / 浅色）**」与「**参宿七（Rigel / 暗色）**」双天体粒子/刻线交互与 5 轨道导航；支持无 WebGL 或 `prefers-reduced-motion` 自动降级；离开首页自动销毁上下文，首页同页拉起 `XC-RoboStudio` 时通过 `blog:webgl-release` 主动释放显存。
-- **双层主题与文章页「清晨 / 夕阳」零框架切换**：`data-celestial="earth | rigel"` + `data-earth-time="dawn | sunset"`，`<head>` 内联脚本首帧前恢复防闪烁；专业工具工作台（`XC-RoboStudio`）自动将清晨/夕阳统一映射为高对比度冷白（Klein Workbench），隔离安全告警色。
+- **双层主题与文章页「清晨 / 夕阳」切换**使用 `data-celestial="earth | rigel"` 和 `data-earth-time="dawn | sunset"`。内联脚本在首帧前恢复外观。XC-RoboStudio 在清晨和夕阳默认使用浅色 Klein，参宿七默认使用深色 Cyber，用户可以在本次工作台会话中调整配色、密度和三维背景。
 - **按需懒加载可扩展工具栏 & `Ctrl+K` 全局命令面板**：通过 `@xc-wiki/toolbar-core` 统一注册 `react-component` / `iframe-sandbox` / `web-component` 应用，按下 `Ctrl+K` 或点击入口时才动态 `import()`，融合 Pagefind 静态分片全文搜索与工具一键启动。
 - **阿里云 ESA 静态优先 + 边缘扩展**：仓库根目录 `esa.jsonc` 驱动 Monorepo 自动构建，`apps/blog/functions/index.ts` 仅拦截 `/api/*`（统计计数、分级机器人 Token 签发、边缘代理），其余全量静态加速。
 
@@ -38,7 +38,7 @@
 
 ## 更新 XC-RoboStudio
 
-博客随仓库保存 [XC-RoboStudio](https://github.com/XC-star3/XC-RoboStudio) 的 Core 和 Studio 发布包。首次接入版本为 `1.0.1`。只检出本仓库即可用 `pnpm install --frozen-lockfile` 构建，ESA 无需检出工具仓库。
+博客随仓库保存 [XC-RoboStudio](https://github.com/XC-star3/XC-RoboStudio) 的 Core 和 Studio 发布包。首次接入版本为 `1.0.1`，当前为 `1.0.3`。只检出本仓库即可用 `pnpm install --frozen-lockfile` 构建，ESA 无需检出工具仓库。
 
 在独立仓库运行 `pnpm pack:web`，然后在博客根目录运行以下命令。参数也可以指向下载并核实来源的 Release 文件目录。
 
@@ -50,6 +50,12 @@ pnpm build
 ```
 
 将发布包、校验文件、应用依赖、工作区配置和锁文件一起提交。详见[版本升级与回退](docs/tool-integration.md#版本升级与回退)。
+
+## ESA 试部署
+
+使用 Node.js 22.23.4 或更高版本和 pnpm 12.23.0。将项目根目录设为 `/`，由 `esa.jsonc` 指定安装命令、构建命令、静态目录和函数入口。
+
+仅预览博客时可留空机器人相关变量。未配置 `ROBOT_SIGNING_SECRET` 时，令牌接口返回 503，博客和工作台仍可打开。启用运动控制还需单独配置 `ROBOT_CONTROL_PASSPHRASE`。请在 ESA 函数变量中设置真实值，勿提交到仓库。需要持久化阅读量和点赞时，请配置 EdgeKV 命名空间 `blog_stats`。
 
 ## 常用开发命令
 

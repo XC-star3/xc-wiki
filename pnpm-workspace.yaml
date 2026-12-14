@@ -4,4 +4,4 @@ packages:
 allowBuilds:
   esbuild: true
 overrides:
-  "@xc-robostudio/core": "file:vendor/robostudio/xc-robostudio-core-1.0.1.tgz"
+  "@xc-robostudio/core": "file:vendor/robostudio/xc-robostudio-core-1.0.3.tgz"

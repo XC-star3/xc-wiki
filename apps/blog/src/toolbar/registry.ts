@@ -3,13 +3,13 @@ import { ROBOSTUDIO_APP_ID } from '../site.config';
 
 export const toolbarRegistry = new ToolbarRegistry();
 
-// 1. Primary native React workbench (shares three.js chunk & Klein Workbench theme tokens)
+// 1. The standalone React workbench owns its palette and panel layouts.
 toolbarRegistry.register({
   id: ROBOSTUDIO_APP_ID,
   name: 'XC-RoboStudio 工作台',
   shortLabel: 'ROBOSTUDIO',
-  description: 'WebGL2 3D 感知、WHEP 低延迟图传、MCAP 按需回放与 ESA 边缘分级鉴权（react-component 模式）',
-  keywords: ['robot', 'robostudio', 'xc', 'telemetry', 'webrtc', 'whep', 'mcap', '3d', '机器人', '工作台'],
+  description: '查看三维感知和低延迟图传，诊断遥测中断，回放 MCAP 记录。支持 ESA 分级授权。',
+  keywords: ['robot', 'robostudio', 'xc', 'telemetry', 'webrtc', 'whep', 'mcap', '3d', '机器人', '工作台', '现场诊断', '遥测', '回放', '图传'],
   icon: 'robot',
   mountMode: 'react-component',
   defaultWidth: 1160,

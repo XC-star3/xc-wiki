@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it, vi } from 'vitest';
 import { DEFAULT_THEME } from '@xc-wiki/toolbar-core';
-import { XcRoboStudio } from '@xc-robostudio/studio';
+import { XcRoboStudio, resolvePalette } from '@xc-robostudio/studio';
 import RoboStudioAdapter from '../src/toolbar/adapters/robostudio/RoboStudioAdapter';
 import { requestRobotToken } from '../src/toolbar/adapters/robostudio/edgeAuth';
 
@@ -32,9 +32,11 @@ it('keeps the same provider and legacy layouts across theme changes in the relea
   expect(light.type).toBe(XcRoboStudio);
   expect(light.props).toMatchObject({
     mode: 'embedded', runtime: 'web', initialTransport: 'mock', initialPreset: 'focus', colorScheme: 'light',
-    presetIds: ['focus', 'quad', 'control-video', 'mcap-replay'],
+    presetIds: ['focus', 'quad', 'control-video', 'mcap-replay', 'diagnostics'],
     authProvider: { label: 'ESA 边缘鉴权', requestToken: requestRobotToken },
   });
   expect(dark.props.colorScheme).toBe('dark');
+  expect(resolvePalette(light.props.palette ?? 'auto', light.props.colorScheme)).toBe('klein');
+  expect(resolvePalette(dark.props.palette ?? 'auto', dark.props.colorScheme)).toBe('cyber');
   expect(dark.props.authProvider).toBe(light.props.authProvider);
 });

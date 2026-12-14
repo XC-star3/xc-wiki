@@ -8,7 +8,7 @@ const robotAuthProvider: RobotAuthProvider = {
   label: 'ESA 边缘鉴权',
   requestToken: requestRobotToken,
 };
-const presets = ['focus', 'quad', 'control-video', 'mcap-replay'] as const;
+const presets = ['focus', 'quad', 'control-video', 'mcap-replay', 'diagnostics'] as const;
 
 export default function RoboStudioAdapter({ theme }: ToolbarAppProps) {
   return (

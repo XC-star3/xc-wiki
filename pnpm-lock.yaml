@@ -182,7 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@xc-robostudio/core': file:vendor/robostudio/xc-robostudio-core-1.0.1.tgz
+  '@xc-robostudio/core': file:vendor/robostudio/xc-robostudio-core-1.0.3.tgz
 
 importers:
 
@@ -213,11 +213,11 @@ importers:
         specifier: ^4.1.14
         version: 4.3.5(vite@8.3.8(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1))
       '@xc-robostudio/core':
-        specifier: file:../../vendor/robostudio/xc-robostudio-core-1.0.1.tgz
-        version: file:vendor/robostudio/xc-robostudio-core-1.0.1.tgz
+        specifier: file:../../vendor/robostudio/xc-robostudio-core-1.0.3.tgz
+        version: file:vendor/robostudio/xc-robostudio-core-1.0.3.tgz
       '@xc-robostudio/studio':
-        specifier: file:../../vendor/robostudio/xc-robostudio-studio-1.0.1.tgz
-        version: file:vendor/robostudio/xc-robostudio-studio-1.0.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:../../vendor/robostudio/xc-robostudio-studio-1.0.3.tgz
+        version: file:vendor/robostudio/xc-robostudio-studio-1.0.3.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@xc-wiki/shared-ui':
         specifier: workspace:*
         version: link:../../packages/shared-ui
@@ -1603,13 +1603,13 @@ packages:
   '@webgpu/types@0.1.74':
     resolution: {integrity: sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA==}
 
-  '@xc-robostudio/core@file:vendor/robostudio/xc-robostudio-core-1.0.1.tgz':
-    resolution: {integrity: sha512-TJnPFA3wJPs1aZMEahnrXeGRUW+3D2N4iWj7NfYx6iuVwBwNtnftKLmSh+nNck8R8LDqer9EGg2+6NHsl0wxoQ==, tarball: file:vendor/robostudio/xc-robostudio-core-1.0.1.tgz}
-    version: 1.0.1
+  '@xc-robostudio/core@file:vendor/robostudio/xc-robostudio-core-1.0.3.tgz':
+    resolution: {integrity: sha512-MBWf4baUoX6wCWkgUdBWqZB926dxfpFnZZS1PZ4XnWGpp2bhGYADTDF89tcNiYasSq0pvFxiCobGg4GMbXKM4A==, tarball: file:vendor/robostudio/xc-robostudio-core-1.0.3.tgz}
+    version: 1.0.3
 
-  '@xc-robostudio/studio@file:vendor/robostudio/xc-robostudio-studio-1.0.1.tgz':
-    resolution: {integrity: sha512-cKZVQxtCIzwHiveZpWY+MHlnOS4GR6nlwNKcLlVET5GkkTvG/06HdWQDVnNopCtELZn4IhSMkToR97jsTPdNFw==, tarball: file:vendor/robostudio/xc-robostudio-studio-1.0.1.tgz}
-    version: 1.0.1
+  '@xc-robostudio/studio@file:vendor/robostudio/xc-robostudio-studio-1.0.3.tgz':
+    resolution: {integrity: sha512-g3Lqe1wuCm9G8g3oTYasPCpav6xYcG0BuknHGvlcBCGGJI5fnepqyEXNlYVgLaeZFaBq5neiBpdkjuxLChFckg==, tarball: file:vendor/robostudio/xc-robostudio-studio-1.0.3.tgz}
+    version: 1.0.3
     peerDependencies:
       react: ^18.3.1 || ^19.0.0
       react-dom: ^18.3.1 || ^19.0.0
@@ -3997,7 +3997,7 @@ snapshots:
 
   '@webgpu/types@0.1.74': {}
 
-  '@xc-robostudio/core@file:vendor/robostudio/xc-robostudio-core-1.0.1.tgz':
+  '@xc-robostudio/core@file:vendor/robostudio/xc-robostudio-core-1.0.3.tgz':
     dependencies:
       '@foxglove/cdr': 1.2.0
       '@foxglove/ws-protocol': 0.8.0
@@ -4006,9 +4006,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@xc-robostudio/studio@file:vendor/robostudio/xc-robostudio-studio-1.0.1.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@xc-robostudio/studio@file:vendor/robostudio/xc-robostudio-studio-1.0.3.tgz(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@xc-robostudio/core': file:vendor/robostudio/xc-robostudio-core-1.0.1.tgz
+      '@xc-robostudio/core': file:vendor/robostudio/xc-robostudio-core-1.0.3.tgz
       dockview: 2.1.4(react@19.3.1)
       lucide-react: 0.468.0(react@19.3.1)
       react: 19.3.1

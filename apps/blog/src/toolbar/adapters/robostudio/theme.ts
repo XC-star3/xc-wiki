@@ -1,9 +1,9 @@
 import type { ToolbarThemeSnapshot } from '@xc-wiki/toolbar-core';
 
 const labels = {
-  'earth-dawn': '地球 · 清晨（冷纸白与克莱因蓝）',
-  'earth-sunset': '地球 · 夕阳（工作台使用高对比冷白）',
-  rigel: '参宿七（深空石墨暗色）',
+  'earth-dawn': '地球 · 清晨（浅色，默认克莱因蓝）',
+  'earth-sunset': '地球 · 夕阳（浅色，默认克莱因蓝）',
+  rigel: '参宿七（深色，默认赛博青）',
 };
 
 export function studioTheme({ themeVariant }: ToolbarThemeSnapshot) {
