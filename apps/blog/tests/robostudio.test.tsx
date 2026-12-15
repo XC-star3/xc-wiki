@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest';
 import { DEFAULT_THEME } from '@xc-wiki/toolbar-core';
 import { XcRoboStudio, resolvePalette } from '@xc-robostudio/studio';
 import RoboStudioAdapter from '../src/toolbar/adapters/robostudio/RoboStudioAdapter';
-import { requestRobotToken } from '../src/toolbar/adapters/robostudio/edgeAuth';
+import { requestRobotToken } from '../src/toolbar/adapters/robostudio/robotAuth';
 
 it('uses matching packaged releases with verified checksums and no sibling checkout', () => {
   const manifest = JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8'));
@@ -33,7 +33,7 @@ it('keeps the same provider and legacy layouts across theme changes in the relea
   expect(light.props).toMatchObject({
     mode: 'embedded', runtime: 'web', initialTransport: 'mock', initialPreset: 'focus', colorScheme: 'light',
     presetIds: ['focus', 'quad', 'control-video', 'mcap-replay', 'diagnostics'],
-    authProvider: { label: 'ESA 边缘鉴权', requestToken: requestRobotToken },
+    authProvider: { label: 'XC.WIKI 分级授权', requestToken: requestRobotToken },
   });
   expect(dark.props.colorScheme).toBe('dark');
   expect(resolvePalette(light.props.palette ?? 'auto', light.props.colorScheme)).toBe('klein');

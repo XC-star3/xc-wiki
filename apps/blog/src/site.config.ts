@@ -3,7 +3,7 @@ export const ROBOSTUDIO_APP_ID = 'xc-robostudio';
 export const SITE = {
   name: 'XC.WIKI',
   title: 'XC.WIKI — 微尘与蓝焰',
-  description: '工程手记、机器人系统、开源作品与按需加载的跨端工作台。基于 Astro 7.4 Pure MPA 与阿里云 ESA 构建。',
+  description: '工程手记、机器人系统、开源作品与按需加载的跨端工作台。使用 Astro 7.4 构建，由 Caddy 托管。',
   author: 'XC',
   url: 'https://xc.wiki',
   repoUrl: 'https://github.com/XC-star3/xc-wiki',

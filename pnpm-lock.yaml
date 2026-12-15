@@ -259,6 +259,12 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  apps/server:
+    devDependencies:
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   packages/shared-ui: {}
 
   packages/toolbar-core:

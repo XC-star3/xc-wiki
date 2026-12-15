@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { requestRobotToken } from '../src/toolbar/adapters/robostudio/edgeAuth';
+import { requestRobotToken } from '../src/toolbar/adapters/robostudio/robotAuth';
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
@@ -7,8 +7,9 @@ const tier = 'telemetry-readonly';
 
 it('accepts the requested tier with a valid expiry', async () => {
   const grant = { tier, token: 'test-only', expiresAt: Date.now() + 60_000 };
-  vi.stubGlobal('fetch', async () => Response.json(grant));
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json(grant)));
   expect(await requestRobotToken(tier)).toMatchObject(grant);
+  expect(fetch).toHaveBeenCalledWith('/robot/token', expect.objectContaining({ method: 'POST' }));
 });
 
 it.each([401, 403, 429, 503])('reports HTTP %i without creating a simulated grant', async status => {

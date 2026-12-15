@@ -19,13 +19,13 @@ import { SITE } from '@/site.config';
       <section class="ab-section prose-editorial">
         <h2>工程信条与站点设计</h2>
         <p>
-          <strong>XC.WIKI</strong> 采用解耦的<strong>纯多页应用（Pure MPA）</strong>架构，构建于 Astro 7.4、React Islands、Three.js、Tailwind CSS v4 与阿里云 ESA 函数和 Pages 之上。
+          <strong>XC.WIKI</strong> 采用解耦的<strong>纯多页应用（Pure MPA）</strong>架构，构建于 Astro 7.4、React Islands、Three.js、Tailwind CSS v4 之上，通过 Docker Compose 部署。
         </p>
         <ul>
           <li><strong>阅读页 0 KB 客户端框架与路由 JS</strong>：舍弃客户端 SPA 路由器，文章与文档内容在构建期编译完成，保持极速 LCP 与原生浏览器导航体验。</li>
-          <li><strong>双天体与阅读子主题</strong>：以地球（浅色：清晨冷纸白 / 夕阳暖米纸）与参宿七（暗色：深石墨蓝焰）统一全站视觉；专业控制面板锁定高对比度 Klein Workbench 配色以隔离告警与急停色。</li>
+          <li><strong>双天体与阅读子主题</strong>：以地球（浅色：清晨冷纸白 / 夕阳暖米纸）与参宿七（暗色：深石墨蓝焰）统一全站视觉。工作台可独立选择配色，告警与急停保留专用状态色。</li>
           <li><strong>工具按需水合</strong>：按下 <code>Ctrl+K</code> 或点击 <code>XC-RoboStudio</code> 时才动态拉取 React 运行时与工作台分片；首页拉起 3D 机器人画布时主动回收天体 WebGL 上下文。</li>
-          <li><strong>静态优先 + 边缘扩展</strong>：全站通过仓库根目录 <code>esa.jsonc</code> 部署至阿里云 ESA Pages，仅 <code>/api/*</code> 进入边缘函数处理阅读统计与分级短期机器人 Token 签发。</li>
+          <li><strong>静态托管</strong>由 Caddy 提供。Node.js 处理文章统计和工作台分级授权，SQLite 保存阅读量和点赞数。</li>
         </ul>
 
         <h2>开源协议与上游致谢（AGPL-3.0）</h2>
@@ -60,7 +60,7 @@ import { SITE } from '@/site.config';
           </div>
           <div>
             <dt>DEPLOY</dt>
-            <dd>Alibaba Cloud ESA Pages &amp; Functions</dd>
+            <dd>Docker Compose · Caddy · Node.js 26</dd>
           </div>
           <div>
             <dt>LICENSE</dt>

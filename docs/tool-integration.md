@@ -106,7 +106,7 @@ export default function ViewerAdapter({ theme, onClose }: ToolbarAppProps) {
 
 ```text
 ToolbarShell → ReactHost → RoboStudioAdapter
-                           ├── theme.ts 和 edgeAuth.ts
+                           ├── theme.ts 和 robotAuth.ts
                            └── @xc-robostudio/studio → @xc-robostudio/core
 ```
 
@@ -124,7 +124,7 @@ export default function App() {
 - [博客适配器](../apps/blog/src/toolbar/adapters/robostudio/RoboStudioAdapter.tsx) 在首次打开时加载，工具 ID 仍为 `xc-robostudio`。宿主负责关闭、抽屉和全屏。切换窗口尺寸或主题时保留同一工作台会话。文章 HTML 可能直接引用工作台样式，工作台 JS 仍按需加载。
 - `colorScheme` 和 `themeLabel` 将清晨与夕阳映射为浅色，参宿七映射为深色。工作台自动配色分别使用 Klein 和 Cyber。用户可在设置中任选克莱因蓝、赛博青、工业橙或信号黄，修改仅在本次打开期间生效。
 - 若需固定选项，可在适配器传入 `palette="industrial"`、`density="compact"` 或 `viewportTheme="dark"`。只锁定已传入的选项。宿主无需修改内部 CSS 变量或持久化工具外观。
-- `authProvider` 将设置面板中的授权入口连接到博客的 `/api/robot/token`。无 Provider 时隐藏入口。凭据和临时视频地址只保存在内存中，档案中已有的视频地址优先。授权失败可继续使用 Mock。
+- `authProvider` 将设置面板中的授权入口连接到博客的 `POST /robot/token`。Caddy 将请求转发给内网 Node.js 服务。无 Provider 时隐藏入口。凭据和临时视频地址只保存在内存中，档案中已有的视频地址优先。授权失败可继续使用 Mock。
 - 博客默认使用主舞台，保留多窗格、操控与图传和回放，并增加现场诊断。原有 `profile_store_v5` 与 `xc_robostudio_dockview_v2_` 布局键继续生效，窄屏单栏另存。退出 MCAP 回放后恢复原布局，实际设备需手动重连。
 
 ### 版本升级与回退

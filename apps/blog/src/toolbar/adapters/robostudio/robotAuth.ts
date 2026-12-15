@@ -3,10 +3,10 @@ import type { RobotAccessTier, RobotTokenGrant } from '@xc-robostudio/studio';
 export async function requestRobotToken(
   tier: RobotAccessTier,
   passphrase?: string,
-  endpoint = '/api/robot/token',
+  endpoint = '/robot/token',
 ): Promise<RobotTokenGrant> {
   const failure = (error: string): RobotTokenGrant => ({
-    tier, token: '', expiresAt: 0, issuedBy: 'ESA 边缘签发', error,
+    tier, token: '', expiresAt: 0, issuedBy: 'XC.WIKI', error,
   });
   try {
     const res = await fetch(endpoint, {
@@ -21,20 +21,20 @@ export async function requestRobotToken(
 
     if (!res.ok) {
       const detail = data?.message || data?.error;
-      return failure(typeof detail === 'string' && detail ? detail : `边缘鉴权失败 (HTTP ${res.status})`);
+      return failure(typeof detail === 'string' && detail ? detail : `授权失败 (HTTP ${res.status})`);
     }
     if (data?.tier !== tier || typeof data.token !== 'string' || !data.token.trim() ||
         typeof data.expiresAt !== 'number' || !Number.isFinite(data.expiresAt) || data.expiresAt <= Date.now()) {
-      return failure('边缘鉴权未返回有效授权');
+      return failure('服务未返回有效授权');
     }
     return {
       tier,
       token: data.token,
       expiresAt: data.expiresAt,
-      issuedBy: 'ESA 边缘签发',
+      issuedBy: 'XC.WIKI',
       webrtcUrl: typeof data.webrtcUrl === 'string' ? data.webrtcUrl : undefined,
     };
   } catch {
-    return failure('无法连接边缘鉴权服务，仍可使用本地仿真');
+    return failure('无法连接授权服务，仍可使用本地仿真');
   }
 }

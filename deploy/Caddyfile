@@ -1,0 +1,37 @@
+{
+	admin off
+}
+
+{$SITE_ADDRESS::80} {
+	root * {$SITE_ROOT:/srv}
+	encode zstd gzip
+
+	@service path /stats/* /robot/token
+	handle @service {
+		request_body {
+			max_size 16KiB
+		}
+		reverse_proxy {$API_UPSTREAM:api:3000} {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle {
+		@fingerprinted path_regexp ^/_astro/.+\.[a-zA-Z0-9_-]{8,}\.(js|css|woff2|webp|svg)$
+		header @fingerprinted Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle_errors 404 {
+		header Cache-Control "no-store"
+		rewrite * /404.html
+		file_server
+	}
+}
+
+http://127.0.0.1:{$HEALTH_PORT:9080} {
+	bind 127.0.0.1
+	root * {$SITE_ROOT:/srv}
+	rewrite * /index.html
+	file_server
+}

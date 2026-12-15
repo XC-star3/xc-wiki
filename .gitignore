@@ -14,6 +14,9 @@ apps/blog/public/pagefind/
 !.env.example
 
 # Cache & logs
+.data/
+*.sqlite
+*.sqlite-*
 .cache/
 *.log
 npm-debug.log*

@@ -1,0 +1,67 @@
+name: xc-wiki
+
+x-defaults: &defaults
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  web:
+    <<: *defaults
+    image: ${IMAGE_PREFIX:-xc-wiki}-web:${IMAGE_TAG:-local}
+    build:
+      context: .
+      target: web
+      args:
+        SITE_URL: ${SITE_URL:-https://xc.wiki}
+        PUBLIC_ICP_NUMBER: ${PUBLIC_ICP_NUMBER:-}
+        PUBLIC_GISCUS_REPO: ${PUBLIC_GISCUS_REPO:-}
+        PUBLIC_GISCUS_REPO_ID: ${PUBLIC_GISCUS_REPO_ID:-}
+        PUBLIC_GISCUS_CATEGORY: ${PUBLIC_GISCUS_CATEGORY:-Announcements}
+        PUBLIC_GISCUS_CATEGORY_ID: ${PUBLIC_GISCUS_CATEGORY_ID:-}
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${HTTP_BIND:-127.0.0.1:8080}:80"
+      - "${HTTPS_BIND:-127.0.0.1:8443}:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  api:
+    <<: *defaults
+    image: ${IMAGE_PREFIX:-xc-wiki}-api:${IMAGE_TAG:-local}
+    build:
+      context: .
+      target: api
+    environment:
+      BEHIND_CADDY: "1"
+      ROBOT_SIGNING_SECRET: ${ROBOT_SIGNING_SECRET:-}
+      ROBOT_CONTROL_PASSPHRASE: ${ROBOT_CONTROL_PASSPHRASE:-}
+      ROBOT_WEBRTC_URL: ${ROBOT_WEBRTC_URL:-}
+    volumes:
+      - stats:/data
+      - backups:/backups
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  caddy_data:
+  caddy_config:
+  stats:
+  backups:

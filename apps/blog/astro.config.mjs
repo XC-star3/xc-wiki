@@ -23,6 +23,12 @@ export default defineConfig({
     },
   },
   vite: {
+    server: {
+      proxy: {
+        '/stats/': 'http://127.0.0.1:3000',
+        '^/robot/token(?:[?]|$)': 'http://127.0.0.1:3000',
+      },
+    },
     plugins: [tailwindcss()],
     build: {
       rollupOptions: {

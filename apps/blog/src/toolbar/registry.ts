@@ -8,7 +8,7 @@ toolbarRegistry.register({
   id: ROBOSTUDIO_APP_ID,
   name: 'XC-RoboStudio 工作台',
   shortLabel: 'ROBOSTUDIO',
-  description: '查看三维感知和低延迟图传，诊断遥测中断，回放 MCAP 记录。支持 ESA 分级授权。',
+  description: '查看三维感知和低延迟图传，诊断遥测中断，回放 MCAP 记录。支持 XC.WIKI 分级授权。',
   keywords: ['robot', 'robostudio', 'xc', 'telemetry', 'webrtc', 'whep', 'mcap', '3d', '机器人', '工作台', '现场诊断', '遥测', '回放', '图传'],
   icon: 'robot',
   mountMode: 'react-component',

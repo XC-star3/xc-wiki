@@ -14,7 +14,9 @@
     "build:timings": "pnpm --filter blog build -- --timings",
     "preview": "pnpm --filter blog preview",
     "typecheck": "pnpm -r typecheck",
-    "test": "vitest run",
+    "test": "vitest run && pnpm test:api",
+    "test:api": "node --test apps/server/tests/api.test.ts",
+    "dev:api": "node --env-file-if-exists=.env apps/server/index.ts",
     "update:robostudio": "node apps/blog/scripts/update-robostudio.mjs"
   },
   "devDependencies": {

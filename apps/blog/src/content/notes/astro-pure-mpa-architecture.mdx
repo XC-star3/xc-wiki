@@ -1,9 +1,9 @@
 ---
 title: "纯 MPA 架构下的个人博客与按需工具栏宿主"
-description: "为什么放弃客户端路由器，用 Astro 7.4、React Islands、阿里云 ESA Pages 与 @xc-wiki/toolbar-core 实现文章页 0 KB 框架 JS 与重工具按需加载的统一。"
+description: "为什么放弃客户端路由器，用 Astro 7.4、React Islands、Caddy 与 @xc-wiki/toolbar-core 实现文章页 0 KB 框架 JS 与重工具按需加载的统一。"
 pubDate: 2026-11-24
 category: architecture
-tags: ["Astro 7.4", "Pure MPA", "Monorepo", "阿里云 ESA"]
+tags: ["Astro 7.4", "Pure MPA", "Monorepo", "Docker Compose"]
 readingMinutes: 6
 ---
 
@@ -19,20 +19,19 @@ import { Note, Annot, Spoiler, FileTree, CodeTabs, DiffBlock } from '@xc-wiki/sh
 
 ## Monorepo 目录与单向依赖边界
 
-博客维护工具栏和站点组件。机器人工作台由独立的 XC-RoboStudio 仓库开发，桌面端和 Web 端共用同一份源码。博客通过适配器加载带版本号的 React 发布包，因此 ESA Pages 只需检出博客仓库就能构建。
+博客维护工具栏和站点组件。机器人工作台由独立的 XC-RoboStudio 仓库开发，桌面端和 Web 端共用同一份源码。博客通过适配器加载带版本号的 React 发布包，只需检出博客仓库就能构建。
 
 <FileTree
   title="XC.WIKI WORKSPACE"
   items={[
     {
       name: "apps/blog/",
-      note: "Astro 7.4 主站 + 工具栏宿主 + ESA 边缘函数",
+      note: "Astro 7.4 主站 + 工具栏宿主",
       highlight: true,
       children: [
         { name: "src/content/", note: "Content Layer (notes / works / setup)" },
         { name: "src/components/celestial/", note: "仅首页 client:idle 加载的 3D 双天体" },
         { name: "src/toolbar/", note: "按需懒加载宿主与 Ctrl+K 命令面板" },
-        { name: "functions/index.ts", note: "仅拦截 /api/* 的阿里云 ESA 边缘入口" },
       ],
     },
     {
@@ -43,42 +42,28 @@ import { Note, Annot, Spoiler, FileTree, CodeTabs, DiffBlock } from '@xc-wiki/sh
       ],
     },
     { name: "vendor/robostudio/", note: "Core、Studio 发布包与 SHA256SUMS" },
-    { name: "esa.jsonc", note: "仓库根目录构建与路由策略", highlight: true },
+    { name: "apps/server/", note: "Node.js 26 与 SQLite" },
+    { name: "compose.yaml", note: "Caddy 和 API 服务", highlight: true },
   ]}
 />
 
-## 根目录 `esa.jsonc` 与边缘透传
+## 静态页面与同域服务
 
-借助阿里云 ESA 函数和 Pages，我们将构建命令与边缘入口统一收敛在仓库根目录，只在 `/api/*` 路径进入边缘逻辑，避免任何静态文章被边缘函数拦截：
+Caddy 直接提供 Astro 生成的页面、脚本和 Pagefind 搜索索引。打开手记时，浏览器异步提交一次阅读记录。只有统计和工作台授权请求需要交给 Node.js。即使服务正在更新，文章仍能打开。
 
 <CodeTabs
-  title="ESA DEPLOYMENT"
+  title="DOCKER COMPOSE"
   tabs={[
     {
-      label: "esa.jsonc",
-      code: `{
-  "installCommand": "pnpm install",
-  "buildCommand": "pnpm --filter blog build",
-  "entry": "./apps/blog/functions/index.ts",
-  "assets": {
-    "directory": "./apps/blog/dist",
-    "notFoundStrategy": "404Page"
-  }
-}`,
+      label: "本地预览",
+      code: `docker compose up -d --build --wait
+docker compose ps`,
     },
     {
-      label: "常用命令",
-      code: `# 安装 Workspace 全部依赖
-pnpm install
-
-# 启动 Astro 7.4 开发服务
-pnpm --filter blog dev
-
-# 构建静态产物 + Pagefind 索引
-pnpm --filter blog build
-
-# 使用 Astro 7.4 --timings 监控构建瓶颈
-pnpm --filter blog build -- --timings`,
+      label: "同域路由",
+      code: `GET  /stats/:slug    读取统计
+POST /stats/:slug    记录阅读或点赞
+POST /robot/token    工作台分级授权`,
     },
   ]}
 />
