@@ -37,8 +37,8 @@ interface WorksSpiralProps {
 }
 
 const NEAR_PX = 82;
-const GROW_S = 1.9;
-const SETTLE_S = 0.85;
+const GROW_S = 0.95;
+const SETTLE_S = 0.45;
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
 function readPalette(): SpiralPalette {
@@ -68,6 +68,27 @@ export default function WorksSpiral({ works }: WorksSpiralProps) {
   });
   const activeRef = useRef({ selected, hovered });
   activeRef.current = { selected, hovered };
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(max-width: 780px), (hover: none) and (pointer: coarse)');
+    if (mq?.matches) setViewMode('grid');
+  }, []);
+
+  useEffect(() => {
+    if (viewMode !== 'spiral' || works.length < 2) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || document.querySelector('#xc-toolbar-portal [role="dialog"], dialog[open]')) return;
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && active.matches('input, textarea, select, [contenteditable="true"]')) return;
+      if (e.key === 'ArrowRight') {
+        setSelected((s) => (s + 1) % works.length);
+      } else if (e.key === 'ArrowLeft') {
+        setSelected((s) => (s - 1 + works.length) % works.length);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [viewMode, works.length]);
 
   useEffect(() => {
     paletteRef.current = readPalette();
@@ -123,7 +144,11 @@ export default function WorksSpiral({ works }: WorksSpiralProps) {
     let start = -1;
 
     const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
+      if (document.hidden && !reduce) {
+        raf = 0;
+        return;
+      }
+      if (!reduce) raf = requestAnimationFrame(frame);
       if (start < 0) start = now;
       const dt = last ? Math.min(0.08, (now - last) / 1000) : 0.016;
       last = now;
@@ -155,7 +180,7 @@ export default function WorksSpiral({ works }: WorksSpiralProps) {
       }
 
       const active = near >= 0 ? near : activeRef.current.selected;
-      const placed = spiral.draw(ctx, paletteRef.current, { w, h, t, dt: reduce ? 0 : dt, active, grow, settle });
+      const placed = spiral.draw(ctx, paletteRef.current, { w, h, t, dt: reduce ? -1 : dt, active, grow, settle });
       const { cx, cy } = spiralFrameOf(w, h);
 
       const sizes = placed.map((_, i) => {
@@ -178,22 +203,51 @@ export default function WorksSpiral({ works }: WorksSpiralProps) {
           ly = p.y - p.reach - size.h;
         }
         lx = Math.max(14, Math.min(w - size.w - 14, lx));
-        ly = Math.max(76, Math.min(h - size.h - 20, ly));
+        const minTop = w > 780 ? 205 : 16;
+        ly = Math.max(minTop, Math.min(h - size.h - 20, ly));
         el.classList.toggle('is-left', i !== 0 && !right);
         el.classList.toggle('is-on', i === active);
         el.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
-        el.style.opacity = String(p.appear * (active < 0 || i === active ? 1 : 0.45));
+        el.style.opacity = String(p.appear * (active < 0 || i === active ? 1 : 0.72));
       });
     };
+
+    const scheduleReduced = () => {
+      if (reduce) frame(performance.now());
+    };
+    const onVisibility = () => {
+      if (!document.hidden && !reduce && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    if (reduce) {
+      box.addEventListener('pointermove', scheduleReduced, { passive: true });
+      box.addEventListener('click', scheduleReduced);
+      const ro = new ResizeObserver(scheduleReduced);
+      ro.observe(box);
+      frame(performance.now());
+      return () => {
+        ro.disconnect();
+        document.removeEventListener('visibilitychange', onVisibility);
+        box.removeEventListener('pointermove', scheduleReduced);
+        box.removeEventListener('click', scheduleReduced);
+        box.removeEventListener('pointermove', onMove);
+        box.removeEventListener('pointerleave', onLeave);
+        box.removeEventListener('click', onClick);
+      };
+    }
 
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', onVisibility);
       box.removeEventListener('pointermove', onMove);
       box.removeEventListener('pointerleave', onLeave);
       box.removeEventListener('click', onClick);
     };
-  }, [spiral, viewMode]);
+  }, [spiral, viewMode, selected, hovered]);
 
   const currentWork = works[selected] ?? works[0];
 
@@ -221,38 +275,44 @@ export default function WorksSpiral({ works }: WorksSpiralProps) {
 
       {viewMode === 'spiral' ? (
         <div className="wk-spiral" ref={boxRef}>
-          <canvas ref={canvasRef} className="wk-canvas" aria-hidden="true" />
+          <div className="wk-canvas-stage">
+            <canvas ref={canvasRef} className="wk-canvas" aria-hidden="true" />
 
-          <ol className="wk-labels">
-            {works.map((w, i) => (
-              <li
-                key={w.id}
-                className="wk-label"
-                ref={(el) => {
-                  labelsRef.current[i] = el;
-                }}
-              >
-                <button
-                  type="button"
-                  className="wk-label-btn"
-                  onMouseEnter={() => setHovered(i)}
-                  onMouseLeave={() => setHovered(-1)}
-                  onFocus={() => setHovered(i)}
-                  onBlur={() => setHovered(-1)}
-                  onClick={() => setSelected(i)}
+            <ol className="wk-labels">
+              {works.map((w, i) => (
+                <li
+                  key={w.id}
+                  className="wk-label"
+                  ref={(el) => {
+                    labelsRef.current[i] = el;
+                  }}
                 >
-                  <span className="wk-label-name">
-                    {w.name}
-                    {i === 0 && <em>ORIGIN</em>}
-                  </span>
-                  <span className="wk-label-meta">
-                    {w.createdAt} · ★ {w.stars}
-                  </span>
-                  <span className="wk-label-tag">{w.tagline}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
+                  <button
+                    type="button"
+                    className="wk-label-btn"
+                    aria-pressed={selected === i}
+                    onMouseEnter={() => setHovered(i)}
+                    onMouseLeave={() => setHovered(-1)}
+                    onFocus={() => {
+                      setHovered(i);
+                      setSelected(i);
+                    }}
+                    onBlur={() => setHovered(-1)}
+                    onClick={() => setSelected(i)}
+                  >
+                    <span className="wk-label-name">
+                      {w.name}
+                      {i === 0 && <em>ORIGIN</em>}
+                    </span>
+                    <span className="wk-label-meta">
+                      {w.createdAt} · ★ {w.stars}
+                    </span>
+                    <span className="wk-label-tag">{w.tagline}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
 
           {/* Bottom-left astronomical legend */}
           <ul className="wk-legend" aria-hidden="true">
@@ -272,6 +332,26 @@ export default function WorksSpiral({ works }: WorksSpiralProps) {
                   BODY 0{selected + 1} / 0{works.length} · {currentWork.createdAt}
                 </span>
                 <span className="wk-ins-stars">★ {currentWork.stars}</span>
+                {works.length > 1 && (
+                  <div className="wk-ins-nav">
+                    <button
+                      type="button"
+                      className="wk-ins-arrow"
+                      aria-label="上一个作品"
+                      onClick={() => setSelected((s) => (s - 1 + works.length) % works.length)}
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      className="wk-ins-arrow"
+                      aria-label="下一个作品"
+                      onClick={() => setSelected((s) => (s + 1) % works.length)}
+                    >
+                      →
+                    </button>
+                  </div>
+                )}
               </div>
 
               <h2 className="wk-ins-name">{currentWork.name}</h2>
@@ -288,7 +368,7 @@ export default function WorksSpiral({ works }: WorksSpiralProps) {
                   <button
                     type="button"
                     className="wk-ins-btn is-primary"
-                    onClick={() => requestOpenToolbar({ appId: currentWork.toolbarAppId, fullscreen: false })}
+                    onClick={() => requestOpenToolbar({ appId: currentWork.toolbarAppId })}
                   >
                     <span className="signal-dot" aria-hidden="true" />
                     <span>拉起在线工作台</span>
@@ -330,7 +410,7 @@ export default function WorksSpiral({ works }: WorksSpiralProps) {
                   <button
                     type="button"
                     className="wk-ins-btn is-primary"
-                    onClick={() => requestOpenToolbar({ appId: item.toolbarAppId, fullscreen: false })}
+                    onClick={() => requestOpenToolbar({ appId: item.toolbarAppId })}
                   >
                     拉起在线工作台
                   </button>
@@ -338,6 +418,11 @@ export default function WorksSpiral({ works }: WorksSpiralProps) {
                 {item.repo && (
                   <a href={item.repo} target="_blank" rel="noopener noreferrer" className="wk-ins-btn">
                     GitHub ↗
+                  </a>
+                )}
+                {item.homepage && (
+                  <a href={item.homepage} target="_blank" rel="noopener noreferrer" className="wk-ins-btn">
+                    访问站点 ↗
                   </a>
                 )}
               </div>

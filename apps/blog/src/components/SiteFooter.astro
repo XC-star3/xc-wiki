@@ -64,6 +64,12 @@ const icp = import.meta.env.PUBLIC_ICP_NUMBER?.trim() || SITE.icpNumber;
   }
 
   .sfoot-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 28px;
+    min-width: 28px;
+    padding: 2px 6px;
     border-bottom: 1px dotted transparent;
     transition: color var(--dur-200) ease, border-color var(--dur-200) ease;
   }
@@ -71,5 +77,13 @@ const icp = import.meta.env.PUBLIC_ICP_NUMBER?.trim() || SITE.icpNumber;
   .sfoot-links a:hover {
     color: var(--ink);
     border-bottom-color: var(--signal);
+  }
+
+  @media (pointer: coarse) {
+    .sfoot-links a {
+      min-height: 36px;
+      min-width: 36px;
+      padding: 4px 8px;
+    }
   }
 </style>

@@ -21,12 +21,22 @@ const configured = Boolean(repo && repoId && categoryId);
       data-category={category}
       data-category-id={categoryId}
     />
-  ) : (
+  ) : import.meta.env.DEV ? (
     <div class="giscus-placeholder">
       <p>
         Giscus 评论已接入布局并自动同步 <strong>地球 / 参宿七</strong> 主题色。在环境变量或
         <code>src/site.config.ts</code> 中配置 <code>PUBLIC_GISCUS_REPO</code>、<code>PUBLIC_GISCUS_REPO_ID</code> 与
         <code>PUBLIC_GISCUS_CATEGORY_ID</code> 后即可启用 GitHub Discussions 评论。
+      </p>
+    </div>
+  ) : (
+    <div class="giscus-placeholder">
+      <p>
+        暂未开启页内评论，欢迎
+        <a href={`${SITE.repoUrl}/discussions`} target="_blank" rel="noopener noreferrer">
+          前往 GitHub Discussions 参与讨论 ↗
+        </a>
+        。
       </p>
     </div>
   )}

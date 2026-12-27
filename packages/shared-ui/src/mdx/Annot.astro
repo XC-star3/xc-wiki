@@ -4,22 +4,40 @@ interface Props {
   label?: string;
 }
 const { note, label = 'ANNOT' } = Astro.props;
+const tipId = `annot-${Math.random().toString(36).slice(2, 9)}`;
 ---
 
-<span class="mdx-annot" tabindex="0">
+<span class="mdx-annot" tabindex="0" aria-describedby={tipId}>
   <span class="mdx-annot-text"><slot /></span>
-  <span class="mdx-annot-card" role="tooltip">
+  <span id={tipId} class="mdx-annot-card" role="tooltip">
     <span class="mdx-annot-label">{label}</span>
     <span class="mdx-annot-body">{note}</span>
   </span>
 </span>
+
+<script is:inline>
+  if (!window.__xcAnnotEscWired) {
+    window.__xcAnnotEscWired = true;
+    window.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var active = document.activeElement;
+      if (active && active.classList && active.classList.contains('mdx-annot')) {
+        active.blur();
+      }
+    });
+  }
+</script>
 
 <style>
   .mdx-annot {
     position: relative;
     display: inline;
     cursor: help;
-    outline: none;
+    border-radius: var(--r-2);
+  }
+  .mdx-annot:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
   }
   .mdx-annot-text {
     position: relative;
@@ -44,11 +62,12 @@ const { note, label = 'ANNOT' } = Astro.props;
   }
   .mdx-annot-card {
     position: absolute;
-    left: 0;
+    left: 50%;
+    transform: translate(-50%, 4px);
     bottom: calc(100% + 8px);
     z-index: 30;
     min-width: 11rem;
-    max-width: 19rem;
+    max-width: min(19rem, calc(100vw - 2rem));
     width: max-content;
     padding: var(--space-2-5) var(--space-3-5);
     background: var(--veil-3);
@@ -59,7 +78,6 @@ const { note, label = 'ANNOT' } = Astro.props;
     line-height: var(--lh-150);
     opacity: 0;
     pointer-events: none;
-    transform: translateY(4px);
     transition:
       opacity var(--dur-200) ease,
       transform var(--dur-200) var(--easing-out);
@@ -69,12 +87,28 @@ const { note, label = 'ANNOT' } = Astro.props;
   .mdx-annot:focus .mdx-annot-card {
     opacity: 1;
     pointer-events: auto;
-    transform: translateY(0);
+    transform: translate(-50%, 0);
+  }
+  @media (max-width: 640px) {
+    .mdx-annot-card {
+      position: fixed;
+      left: 1rem;
+      right: 1rem;
+      bottom: 1rem;
+      width: auto;
+      max-width: none;
+      transform: translateY(6px);
+    }
+    .mdx-annot:hover .mdx-annot-card,
+    .mdx-annot:focus-within .mdx-annot-card,
+    .mdx-annot:focus .mdx-annot-card {
+      transform: translateY(0);
+    }
   }
   .mdx-annot-label {
     display: block;
     font-family: var(--mono-font);
-    font-size: var(--fs-10);
+    font-size: var(--fs-11);
     letter-spacing: var(--ls-12);
     color: var(--signal);
     margin-bottom: var(--space-1);

@@ -9,7 +9,12 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -39,8 +44,48 @@
   }
 
   :focus-visible {
-    outline: 1px solid var(--signal);
+    outline: 2px solid var(--signal);
     outline-offset: 3px;
+  }
+
+  /* Visually hidden utility (keeps content accessible to assistive tech; reveals focusable targets) */
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: var(--space-3);
+    left: var(--space-3);
+    z-index: calc(var(--z-chrome) + 10);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--signal);
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--mono-font);
+    font-size: var(--fs-12);
+    letter-spacing: var(--ls-8);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  }
+
+  .skip-link:not(:focus-visible) {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
   }
 }
 

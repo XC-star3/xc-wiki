@@ -9,8 +9,10 @@
  */
 
 /* Zero-JS native cross-document MPA view transitions */
-@view-transition {
-  navigation: auto;
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 :root {
@@ -34,7 +36,7 @@
   --space-24: 6rem;
 
   /* ── Font size scale ── */
-  --fs-10: 0.625rem;
+  --fs-10: 0.6875rem;
   --fs-11: 0.6875rem;
   --fs-12: 0.75rem;
   --fs-13: 0.8125rem;
@@ -116,8 +118,8 @@
 
   --ink: var(--ink-base);
   --ink-body: rgba(var(--ink-rgb), 0.9);
-  --ink-muted: rgba(var(--ink-rgb), 0.66);
-  --ink-subtle: rgba(var(--ink-rgb), 0.48);
+  --ink-muted: rgba(var(--ink-rgb), 0.72);
+  --ink-subtle: rgba(var(--ink-rgb), 0.62);
 
   --line: rgba(var(--ink-rgb), 0.13);
   --line-strong: rgba(var(--ink-rgb), 0.38);
@@ -152,6 +154,8 @@
   --signal: #c2410c;
   --signal-rgb: 194, 65, 12;
   --danger: #b91c1c;
+  --ink-muted: rgba(var(--ink-rgb), 0.74);
+  --ink-subtle: rgba(var(--ink-rgb), 0.64);
 }
 
 /* ── Celestial Dark Theme: Rigel (参宿七 / β Orionis) ── */
@@ -168,8 +172,8 @@
   --danger: #f87171;
 
   --ink-body: rgba(var(--ink-rgb), 0.9);
-  --ink-muted: rgba(var(--ink-rgb), 0.68);
-  --ink-subtle: rgba(var(--ink-rgb), 0.5);
+  --ink-muted: rgba(var(--ink-rgb), 0.74);
+  --ink-subtle: rgba(var(--ink-rgb), 0.64);
   --line: rgba(var(--ink-rgb), 0.14);
   --line-strong: rgba(var(--ink-rgb), 0.44);
   --wash: rgba(var(--ink-rgb), 0.045);
@@ -189,7 +193,7 @@
 
 /* Smooth theme cross-fade when switching themes interactively */
 html.theme-switching,
-html.theme-switching * {
+html.theme-switching :is(body, header, nav, main, footer, aside, section, article, button, a) {
   transition-property: color, background-color, border-color, fill, stroke;
   transition-duration: 360ms;
   transition-timing-function: var(--easing-standard);
@@ -204,7 +208,7 @@ html.theme-switching * {
 
 @media (prefers-reduced-motion: reduce) {
   html.theme-switching,
-  html.theme-switching * {
-    transition-duration: 0.01ms !important;
+  html.theme-switching :is(body, header, nav, main, footer, aside, section, article, button, a) {
+    transition: none !important;
   }
 }

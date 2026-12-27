@@ -19,8 +19,8 @@ const orbits: OrbitRouteItem[] = [
     labelZh: '手记',
     labelEn: 'NOTES',
     href: '/notes',
-    preview: latestNote ? latestNote.data.title : '系统架构与机器人手记',
-    countLabel: `${notes.length} 篇技术文`,
+    preview: latestNote ? latestNote.data.title : '首篇正式技术手记整理中',
+    countLabel: notes.length > 0 ? `${notes.length} 篇技术文` : '整理中',
   },
   {
     id: 'works',

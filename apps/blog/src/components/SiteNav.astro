@@ -18,12 +18,19 @@ const { activeNav = 'home' } = Astro.props;
         type="button"
         class="snav-celestial"
         data-celestial-toggle
+        aria-pressed="false"
         title="切换天体主题（地球浅色 / 参宿七暗色）"
-        aria-label="切换天体主题"
+        aria-label="切换天体主题：当前为地球浅色模式"
       >
         <span class="signal-dot" aria-hidden="true"></span>
-        <span class="snav-cel-earth">地球 · EARTH</span>
-        <span class="snav-cel-rigel">参宿七 · RIGEL</span>
+        <span class="snav-cel-earth">
+          <span class="snav-cel-zh">地球</span>
+          <span class="snav-cel-en"> · EARTH</span>
+        </span>
+        <span class="snav-cel-rigel">
+          <span class="snav-cel-zh">参宿七</span>
+          <span class="snav-cel-en"> · RIGEL</span>
+        </span>
       </button>
     </div>
 
@@ -47,69 +54,239 @@ const { activeNav = 'home' } = Astro.props;
       <div class="snav-actions">
         <button
           type="button"
-          class="snav-btn"
+          class="snav-btn snav-search-btn"
           data-cmdk-trigger
           aria-label="打开全局命令面板与搜索"
-          title="全文搜索与指令面板 (Ctrl+K)"
+          aria-haspopup="dialog"
+          title="全文搜索与指令面板"
         >
+          <svg class="snav-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" />
+            <path d="M10.5 10.5 14 14" stroke-linecap="round" />
+          </svg>
           <span class="snav-btn-label">搜索</span>
-          <kbd>⌘K</kbd>
+          <kbd data-shortcut-kbd>Ctrl K</kbd>
         </button>
         <button
           type="button"
-          class="snav-btn is-accent"
+          class="snav-btn is-accent snav-studio-btn"
           data-toolbar-trigger={ROBOSTUDIO_APP_ID}
           aria-label="打开 XC-RoboStudio 工具栏工作台"
+          aria-haspopup="dialog"
           title="按需拉起 XC-RoboStudio 工作台"
         >
           <span class="signal-dot" aria-hidden="true"></span>
           <span>XC-RoboStudio</span>
+        </button>
+        <button
+          type="button"
+          class="snav-btn snav-menu-btn"
+          data-drawer-open
+          aria-label="打开导航菜单"
+          aria-controls="snav-drawer"
+          aria-expanded="false"
+        >
+          <svg class="snav-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M2.5 4.25h11M2.5 8h11M2.5 11.75h11" stroke-linecap="round" />
+          </svg>
+          <span class="snav-menu-label">菜单</span>
         </button>
       </div>
     </div>
   </nav>
 </header>
 
-<!-- Pure vanilla theme toggler (~20 lines, zero framework JS) -->
+<!-- Native modal mobile navigation drawer -->
+<dialog id="snav-drawer" class="snav-drawer" aria-label="站点导航菜单" data-pagefind-ignore>
+  <div class="snav-drawer-sheet">
+    <div class="snav-drawer-head">
+      <span class="snav-drawer-brand">{SITE.name}</span>
+      <button type="button" class="snav-drawer-close" data-drawer-close aria-label="关闭导航菜单" autofocus>
+        关闭 ✕
+      </button>
+    </div>
+
+    <nav aria-label="移动端页面导航">
+      <ul class="snav-drawer-links">
+        <li>
+          <a href="/" class:list={['snav-drawer-link', activeNav === 'home' && 'is-active']} aria-current={activeNav === 'home' ? 'page' : undefined}>
+            <span>首页</span>
+            <span class="snav-drawer-en">HOME</span>
+          </a>
+        </li>
+        {NAV_ITEMS.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={['snav-drawer-link', activeNav === item.key && 'is-active']}
+              aria-current={activeNav === item.key ? 'page' : undefined}
+            >
+              <span>{item.labelZh}</span>
+              <span class="snav-drawer-en">{item.labelEn}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="snav-drawer-section">
+      <div class="snav-drawer-label">天体与阅读色温</div>
+      <div class="snav-drawer-themes" role="group" aria-label="选择主题">
+        <button type="button" class="snav-drawer-theme" data-drawer-theme="earth-dawn">
+          <span class="snav-theme-dot is-dawn" aria-hidden="true"></span>
+          <span>地球 · 清晨</span>
+        </button>
+        <button type="button" class="snav-drawer-theme" data-drawer-theme="earth-sunset">
+          <span class="snav-theme-dot is-sunset" aria-hidden="true"></span>
+          <span>地球 · 夕阳</span>
+        </button>
+        <button type="button" class="snav-drawer-theme" data-drawer-theme="rigel">
+          <span class="snav-theme-dot is-rigel" aria-hidden="true"></span>
+          <span>参宿七</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="snav-drawer-actions">
+      <button type="button" class="snav-drawer-cta" data-drawer-cmdk>
+        <svg class="snav-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5" />
+          <path d="M10.5 10.5 14 14" stroke-linecap="round" />
+        </svg>
+        <span>搜索手记与指令</span>
+      </button>
+      <button type="button" class="snav-drawer-cta is-accent" data-drawer-studio={ROBOSTUDIO_APP_ID}>
+        <span class="signal-dot" aria-hidden="true"></span>
+        <span>打开 XC-RoboStudio 工作台</span>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Pure vanilla theme toggler + mobile drawer controller (zero framework JS) -->
 <script is:inline>
   (function () {
+    var root = document.documentElement;
     var btn = document.querySelector('[data-celestial-toggle]');
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      var root = document.documentElement;
-      var cur = root.getAttribute('data-celestial') === 'rigel' ? 'rigel' : 'earth';
-      var next = cur === 'rigel' ? 'earth' : 'rigel';
-      var earthTime = root.getAttribute('data-earth-time') === 'sunset' ? 'sunset' : 'dawn';
+    var kbd = document.querySelector('[data-shortcut-kbd]');
+    if (kbd) {
+      var isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      kbd.textContent = isMac ? '⌘K' : 'Ctrl K';
+    }
 
+    function applyTheme(celestial, earthTime) {
+      var nextTime = earthTime || (root.getAttribute('data-earth-time') === 'sunset' ? 'sunset' : 'dawn');
       root.classList.add('theme-switching');
-      root.setAttribute('data-celestial', next);
+      root.setAttribute('data-celestial', celestial);
+      root.setAttribute('data-earth-time', nextTime);
       try {
-        localStorage.setItem('xc-celestial', next);
+        localStorage.setItem('xc-celestial', celestial);
+        localStorage.setItem('xc-earth-time', nextTime);
       } catch (e) {}
-
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) {
         meta.setAttribute(
           'content',
-          next === 'rigel' ? '#0B0F17' : earthTime === 'sunset' ? '#FBF7F0' : '#F8FAFC',
+          celestial === 'rigel' ? '#0B0F17' : nextTime === 'sunset' ? '#FBF7F0' : '#F8FAFC',
         );
       }
-
-      var scheme = next === 'rigel' ? 'dark' : 'light';
+      var scheme = celestial === 'rigel' ? 'dark' : 'light';
       window.dispatchEvent(
         new CustomEvent('blog:theme-change', {
           detail: {
-            celestial: next,
-            earthTime: earthTime,
+            celestial: celestial,
+            earthTime: nextTime,
             colorScheme: scheme,
-            themeVariant: next === 'rigel' ? 'rigel' : earthTime === 'sunset' ? 'earth-sunset' : 'earth-dawn',
+            themeVariant: celestial === 'rigel' ? 'rigel' : nextTime === 'sunset' ? 'earth-sunset' : 'earth-dawn',
           },
         }),
       );
       window.setTimeout(function () {
         root.classList.remove('theme-switching');
       }, 420);
+    }
+
+    var drawerThemeBtns = document.querySelectorAll('[data-drawer-theme]');
+    function syncThemeControls() {
+      var cel = root.getAttribute('data-celestial') === 'rigel' ? 'rigel' : 'earth';
+      var earthTime = root.getAttribute('data-earth-time') === 'sunset' ? 'sunset' : 'dawn';
+      var variant = cel === 'rigel' ? 'rigel' : earthTime === 'sunset' ? 'earth-sunset' : 'earth-dawn';
+      if (btn) {
+        btn.setAttribute('aria-pressed', cel === 'rigel' ? 'true' : 'false');
+        btn.setAttribute(
+          'aria-label',
+          cel === 'rigel' ? '切换天体主题：当前为参宿七暗色模式' : '切换天体主题：当前为地球浅色模式',
+        );
+      }
+      drawerThemeBtns.forEach(function (b) {
+        var active = b.getAttribute('data-drawer-theme') === variant;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.classList.toggle('is-active', active);
+      });
+    }
+
+    if (btn) {
+      btn.addEventListener('click', function () {
+        var cur = root.getAttribute('data-celestial') === 'rigel' ? 'rigel' : 'earth';
+        applyTheme(cur === 'rigel' ? 'earth' : 'rigel');
+      });
+    }
+
+    drawerThemeBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var key = b.getAttribute('data-drawer-theme');
+        if (key === 'rigel') applyTheme('rigel');
+        else if (key === 'earth-sunset') applyTheme('earth', 'sunset');
+        else applyTheme('earth', 'dawn');
+      });
     });
+
+    window.addEventListener('blog:theme-change', syncThemeControls);
+    syncThemeControls();
+
+    // Native <dialog> mobile navigation drawer
+    var drawer = document.getElementById('snav-drawer');
+    var openBtn = document.querySelector('[data-drawer-open]');
+    var closeBtn = document.querySelector('[data-drawer-close]');
+    if (drawer && openBtn && typeof drawer.showModal === 'function') {
+      var closeDrawer = function () {
+        if (drawer.open) drawer.close();
+      };
+      openBtn.addEventListener('click', function () {
+        syncThemeControls();
+        drawer.showModal();
+        openBtn.setAttribute('aria-expanded', 'true');
+      });
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      drawer.addEventListener('close', function () {
+        openBtn.setAttribute('aria-expanded', 'false');
+      });
+      // Light dismiss on backdrop click (requires press and release outside sheet)
+      var pressedOutside = false;
+      var sheet = drawer.querySelector('.snav-drawer-sheet');
+      drawer.addEventListener('pointerdown', function (e) {
+        pressedOutside = !!sheet && !sheet.contains(e.target);
+      });
+      drawer.addEventListener('pointerup', function (e) {
+        if (pressedOutside && sheet && !sheet.contains(e.target)) closeDrawer();
+        pressedOutside = false;
+      });
+      var dCmdk = drawer.querySelector('[data-drawer-cmdk]');
+      if (dCmdk) {
+        dCmdk.addEventListener('click', function () {
+          closeDrawer();
+          window.dispatchEvent(new CustomEvent('blog:open-cmdk'));
+        });
+      }
+      var dStudio = drawer.querySelector('[data-drawer-studio]');
+      if (dStudio) {
+        dStudio.addEventListener('click', function () {
+          var appId = dStudio.getAttribute('data-drawer-studio') || undefined;
+          closeDrawer();
+          window.dispatchEvent(new CustomEvent('blog:open-toolbar', { detail: { appId: appId } }));
+        });
+      }
+    }
   })();
 </script>
 
@@ -125,37 +302,46 @@ const { activeNav = 'home' } = Astro.props;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-3);
     height: 60px;
-    padding: 0 clamp(1rem, 3vw, 2.5rem);
-    background: linear-gradient(var(--ground) 38%, var(--veil-2) 72%, transparent);
+    padding: 0 clamp(0.875rem, 3vw, 2.5rem);
+    background: linear-gradient(var(--ground) 72%, var(--veil-3) 90%, transparent);
     pointer-events: auto;
   }
 
   .snav-id {
     display: flex;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-3);
+    min-width: 0;
   }
 
   .snav-name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 2px;
     font-family: var(--mono-font);
     font-size: var(--fs-14);
     font-weight: 600;
     letter-spacing: var(--ls-18);
     color: var(--ink);
+    white-space: nowrap;
   }
 
   .snav-celestial {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: 3px 8px;
+    gap: var(--space-1-5);
+    min-height: 32px;
+    padding: 4px 10px;
     border: 1px solid var(--line);
+    background: var(--veil-2);
     font-family: var(--mono-font);
-    font-size: var(--fs-10);
-    letter-spacing: var(--ls-12);
+    font-size: var(--fs-11);
+    letter-spacing: var(--ls-8);
     color: var(--ink-muted);
+    white-space: nowrap;
     cursor: pointer;
     transition: border-color var(--dur-200) ease, color var(--dur-200) ease;
   }
@@ -178,13 +364,14 @@ const { activeNav = 'home' } = Astro.props;
   .snav-right {
     display: flex;
     align-items: center;
-    gap: var(--space-6);
+    gap: var(--space-5);
+    min-width: 0;
   }
 
   .snav-links {
     display: flex;
     align-items: center;
-    gap: var(--space-5);
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -194,9 +381,12 @@ const { activeNav = 'home' } = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1-5);
+    min-height: 32px;
+    padding: 0 2px;
     font-family: var(--serif);
     font-size: var(--fs-14);
-    color: var(--ink-muted);
+    color: var(--ink-body);
+    white-space: nowrap;
     transition: color var(--dur-200) ease;
   }
 
@@ -223,8 +413,8 @@ const { activeNav = 'home' } = Astro.props;
 
   .snav-link-en {
     font-family: var(--mono-font);
-    font-size: var(--fs-10);
-    letter-spacing: var(--ls-12);
+    font-size: var(--fs-11);
+    letter-spacing: var(--ls-8);
     color: var(--ink-subtle);
   }
 
@@ -234,18 +424,25 @@ const { activeNav = 'home' } = Astro.props;
     gap: var(--space-2);
   }
 
+  .snav-icon {
+    flex-shrink: 0;
+  }
+
   .snav-btn {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    justify-content: center;
+    gap: var(--space-1-5);
+    min-height: 32px;
     padding: 4px 10px;
     border: 1px solid var(--line);
     font-family: var(--mono-font);
     font-size: var(--fs-11);
     letter-spacing: var(--ls-8);
     color: var(--ink-muted);
+    white-space: nowrap;
     cursor: pointer;
-    background: var(--veil-1);
+    background: var(--veil-2);
     transition:
       border-color var(--dur-200) ease,
       color var(--dur-200) ease,
@@ -259,7 +456,7 @@ const { activeNav = 'home' } = Astro.props;
   }
 
   .snav-btn.is-accent {
-    border-color: rgba(var(--signal-rgb), 0.35);
+    border-color: rgba(var(--signal-rgb), 0.4);
     color: var(--ink);
   }
 
@@ -270,13 +467,207 @@ const { activeNav = 'home' } = Astro.props;
 
   .snav-btn kbd {
     font-family: var(--mono-font);
-    font-size: var(--fs-10);
+    font-size: var(--fs-11);
     color: var(--ink-subtle);
   }
 
-  @media (max-width: 900px) {
+  .snav-menu-btn {
+    display: none;
+  }
+
+  /* ── Mobile Navigation Drawer (<dialog>) ── */
+  .snav-drawer {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .snav-drawer:modal {
+    overscroll-behavior: contain;
+  }
+
+  .snav-drawer::backdrop {
+    background: rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(2px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .snav-drawer[open] {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .snav-drawer-sheet {
+    width: min(320px, 86vw);
+    height: 100svh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-5);
+    background: var(--ground);
+    border-left: 1px solid var(--line-strong);
+    overscroll-behavior: contain;
+  }
+
+  .snav-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .snav-drawer-brand {
+    font-family: var(--mono-font);
+    font-size: var(--fs-14);
+    font-weight: 600;
+    letter-spacing: var(--ls-18);
+    color: var(--ink);
+  }
+
+  .snav-drawer-close {
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--line);
+    font-family: var(--mono-font);
+    font-size: var(--fs-12);
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
+  .snav-drawer-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .snav-drawer-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 var(--space-3);
+    border: 1px solid transparent;
+    border-bottom-color: var(--line);
+    font-family: var(--serif);
+    font-size: var(--fs-16);
+    color: var(--ink-muted);
+  }
+
+  .snav-drawer-link.is-active {
+    color: var(--ink);
+    border-color: var(--signal);
+    background: var(--signal-wash);
+  }
+
+  .snav-drawer-en {
+    font-family: var(--mono-font);
+    font-size: var(--fs-11);
+    letter-spacing: var(--ls-12);
+    color: var(--ink-subtle);
+  }
+
+  .snav-drawer-label {
+    margin-bottom: var(--space-2);
+    font-family: var(--mono-font);
+    font-size: var(--fs-11);
+    letter-spacing: var(--ls-12);
+    color: var(--ink-subtle);
+  }
+
+  .snav-drawer-themes {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .snav-drawer-theme {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2-5);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--line);
+    font-family: var(--sans);
+    font-size: var(--fs-13);
+    color: var(--ink-muted);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .snav-drawer-theme.is-active {
+    border-color: var(--signal);
+    background: var(--signal-wash);
+    color: var(--ink);
+  }
+
+  .snav-theme-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-full);
+    flex-shrink: 0;
+  }
+  .snav-theme-dot.is-dawn {
+    background: #002fa7;
+  }
+  .snav-theme-dot.is-sunset {
+    background: #c2410c;
+  }
+  .snav-theme-dot.is-rigel {
+    background: #60a5fa;
+  }
+
+  .snav-drawer-actions {
+    margin-top: auto;
+    display: grid;
+    gap: var(--space-2-5);
+  }
+
+  .snav-drawer-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 46px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line-strong);
+    font-family: var(--mono-font);
+    font-size: var(--fs-12);
+    color: var(--ink);
+    cursor: pointer;
+    background: var(--veil-2);
+  }
+
+  .snav-drawer-cta.is-accent {
+    border-color: var(--signal);
+    background: var(--signal-wash);
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .snav-btn kbd {
+      display: none;
+    }
+    .snav-name,
+    .snav-celestial,
+    .snav-btn {
+      min-height: 40px;
+    }
+  }
+
+  @media (max-width: 960px) {
     .snav-link-en,
-    .snav-btn-label {
+    .snav-cel-en {
       display: none;
     }
     .snav-right {
@@ -287,9 +678,27 @@ const { activeNav = 'home' } = Astro.props;
     }
   }
 
-  @media (max-width: 600px) {
-    .snav-celestial {
+  @media (max-width: 680px) {
+    .snav-links,
+    .snav-studio-btn,
+    .snav-btn-label,
+    .snav-btn kbd {
       display: none;
+    }
+    .snav-search-btn {
+      min-width: 40px;
+      padding: 4px 10px;
+    }
+    .snav-menu-btn {
+      display: inline-flex;
+      min-width: 44px;
+      padding: 4px 10px;
+    }
+    .snav-id {
+      gap: var(--space-2);
+    }
+    .snav-actions {
+      gap: var(--space-1-5);
     }
   }
 </style>

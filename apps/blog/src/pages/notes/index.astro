@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import EarthTimeSwitcher from '@/components/EarthTimeSwitcher.astro';
 import { SITE } from '@/site.config';
 
 const posts = (await getCollection('notes', ({ data }) => !data.draft)).sort(
@@ -39,52 +40,79 @@ const fmtDate = (d: Date) =>
         纯静态 MPA 渲染，文章阅读页默认 0 KB 客户端框架与路由 JS。按年份归档系统架构、机器人控制与图形学工程笔记。
       </p>
 
-      <div class="nt-filters" role="group" aria-label="按分类筛选手记" data-pagefind-ignore>
-        {categories.map((cat, idx) => (
-          <button
-            type="button"
-            class:list={['nt-cat-btn', idx === 0 && 'is-active']}
-            data-filter-cat={cat}
-          >
-            <span class="nt-cat-dot" aria-hidden="true"></span>
-            <span>{categoryLabels[cat] ?? cat}</span>
-          </button>
-        ))}
+      <div class="nt-tone-row">
+        <EarthTimeSwitcher />
       </div>
+
+      {posts.length > 0 && (
+        <div class="nt-filters" role="group" aria-label="按分类筛选手记" data-pagefind-ignore>
+          {categories.map((cat, idx) => (
+            <button
+              type="button"
+              class:list={['nt-cat-btn', idx === 0 && 'is-active']}
+              data-filter-cat={cat}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="nt-cat-dot" aria-hidden="true"></span>
+              <span>{categoryLabels[cat] ?? cat}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </header>
 
-    <div class="nt-timeline">
-      {years.map((year) => (
-        <section class="nt-year-group" data-year-group={year}>
-          <div class="nt-year-col">
-            <span class="nt-year-num">{year}</span>
-            <span class="nt-year-count">{groupedByYear[year].length} 篇</span>
-          </div>
-          <ul class="nt-list">
-            {groupedByYear[year].map((post) => (
-              <li class="nt-row" data-category={post.data.category}>
-                <a href={`/notes/${post.id}`} class="nt-link">
-                  <span class="nt-date">{fmtDate(post.data.pubDate)}</span>
-                  <div class="nt-main">
-                    <h2 class="nt-title">{post.data.title}</h2>
-                    <p class="nt-desc">{post.data.description}</p>
-                    <div class="nt-tags">
-                      <span class="nt-cat-tag">{categoryLabels[post.data.category] ?? post.data.category}</span>
-                      {post.data.tags.map((tag) => (
-                        <span class="nt-tag">#{tag}</span>
-                      ))}
+    {posts.length > 0 && (
+      <p class="visually-hidden" aria-live="polite" data-filter-status>
+        显示全部 {posts.length} 篇手记
+      </p>
+    )}
+
+    {posts.length === 0 ? (
+      <section class="nt-empty" aria-label="暂无手记">
+        <h2>暂无已发布手记</h2>
+        <p>
+          技术文章正在整理与撰写中。你可以先查看项目作品、装备蓝图，或订阅 RSS 等待首篇发布。
+        </p>
+        <div class="nt-empty-actions">
+          <a href="/works" class="nt-empty-btn is-primary">浏览作品</a>
+          <a href="/setup" class="nt-empty-btn">查看装备蓝图</a>
+          <a href="/rss.xml" class="nt-empty-btn">订阅 RSS</a>
+        </div>
+      </section>
+    ) : (
+      <div class="nt-timeline">
+        {years.map((year) => (
+          <section class="nt-year-group" data-year-group={year}>
+            <div class="nt-year-col">
+              <span class="nt-year-num">{year}</span>
+              <span class="nt-year-count">{groupedByYear[year].length} 篇</span>
+            </div>
+            <ul class="nt-list">
+              {groupedByYear[year].map((post) => (
+                <li class="nt-row" data-category={post.data.category}>
+                  <a href={`/notes/${post.id}`} class="nt-link">
+                    <span class="nt-date">{fmtDate(post.data.pubDate)}</span>
+                    <div class="nt-main">
+                      <h2 class="nt-title">{post.data.title}</h2>
+                      <p class="nt-desc">{post.data.description}</p>
+                      <div class="nt-tags">
+                        <span class="nt-cat-tag">{categoryLabels[post.data.category] ?? post.data.category}</span>
+                        {post.data.tags.map((tag) => (
+                          <span class="nt-tag">#{tag}</span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                  <span class="nt-read">
-                    {post.data.readingMinutes ? `${post.data.readingMinutes} min` : 'READ →'}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+                    <span class="nt-read">
+                      {post.data.readingMinutes ? `${post.data.readingMinutes} min` : 'READ →'}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    )}
   </div>
 </BaseLayout>
 
@@ -93,41 +121,111 @@ const fmtDate = (d: Date) =>
     var btns = document.querySelectorAll('[data-filter-cat]');
     var rows = document.querySelectorAll('.nt-row');
     var groups = document.querySelectorAll('[data-year-group]');
+    var status = document.querySelector('[data-filter-status]');
     btns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var cat = btn.getAttribute('data-filter-cat') || 'all';
+        var label = (btn.textContent || '').trim();
+        var shown = 0;
         btns.forEach(function (b) {
-          b.classList.toggle('is-active', b === btn);
+          var active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
         rows.forEach(function (row) {
           var show = cat === 'all' || row.getAttribute('data-category') === cat;
           row.style.display = show ? '' : 'none';
+          if (show) shown += 1;
         });
         groups.forEach(function (group) {
           var visible = group.querySelectorAll('.nt-row:not([style*="display: none"])').length;
           group.style.display = visible > 0 ? '' : 'none';
         });
+        if (status) {
+          status.textContent = '筛选「' + label + '」，共 ' + shown + ' 篇手记';
+        }
       });
     });
   })();
 </script>
 
 <style>
+  .nt-tone-row {
+    margin-top: var(--space-4);
+  }
   .nt-filters {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-5);
+    gap: var(--space-2) var(--space-3);
     margin-top: var(--space-5);
   }
   .nt-cat-btn {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px solid transparent;
     font-family: var(--mono-font);
     font-size: var(--fs-12);
     color: var(--ink-muted);
     cursor: pointer;
-    transition: color var(--dur-200) ease;
+    transition: color var(--dur-200) ease, border-color var(--dur-200) ease;
+  }
+  .nt-cat-btn.is-active {
+    border-color: var(--line);
+    background: var(--wash);
+  }
+  @media (pointer: coarse) {
+    .nt-cat-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+    }
+  }
+  .nt-empty {
+    max-width: 560px;
+    padding: var(--space-8);
+    border: 1px solid var(--line);
+    background: var(--corner-frame);
+  }
+  .nt-empty h2 {
+    margin: 0 0 var(--space-2);
+    font-family: var(--serif);
+    font-size: var(--fs-20);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .nt-empty p {
+    margin: 0;
+    font-size: var(--fs-14);
+    line-height: var(--lh-165);
+    color: var(--ink-muted);
+  }
+  .nt-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2-5);
+    margin-top: var(--space-5);
+  }
+  .nt-empty-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    font-family: var(--mono-font);
+    font-size: var(--fs-12);
+    color: var(--ink-muted);
+    transition: border-color var(--dur-200) ease, color var(--dur-200) ease;
+  }
+  .nt-empty-btn:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .nt-empty-btn.is-primary {
+    border-color: var(--signal);
+    background: var(--signal-wash);
+    color: var(--ink);
   }
   .nt-cat-dot {
     width: 5px;
@@ -201,6 +299,7 @@ const fmtDate = (d: Date) =>
     font-weight: 600;
     line-height: var(--lh-140);
     color: var(--ink);
+    text-wrap: balance;
     transition: color var(--dur-200) ease;
   }
   .nt-link:hover .nt-title {

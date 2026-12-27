@@ -5,6 +5,9 @@
 ---
 
 <div id="xc-toolbar-portal" data-pagefind-ignore></div>
+<div id="xc-toolbar-loading" role="status" aria-live="polite" data-pagefind-ignore hidden>
+  正在加载搜索与工作台…
+</div>
 <div id="xc-toolbar-error" role="alert" data-pagefind-ignore hidden>
   工具栏加载失败
   <button type="button" data-retry>重试</button>
@@ -17,10 +20,12 @@
   installToolbarBootstrap(
     document.getElementById('xc-toolbar-error')!,
     () => import('./mountToolbar'),
+    document.getElementById('xc-toolbar-loading') ?? undefined,
   );
 </script>
 
 <style>
+  #xc-toolbar-loading,
   #xc-toolbar-error {
     position: fixed;
     bottom: 1rem;
@@ -31,12 +36,16 @@
     background: var(--veil-3);
     border: 1px solid var(--line-strong);
     color: var(--ink);
+    font-family: var(--mono-font);
+    font-size: var(--fs-12);
     white-space: nowrap;
   }
 
   #xc-toolbar-error button {
+    min-height: 28px;
+    padding: 2px 8px;
     color: var(--signal);
-    margin-left: 0.75rem;
+    margin-left: 0.5rem;
     cursor: pointer;
   }
 </style>

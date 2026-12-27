@@ -15,13 +15,13 @@ import {
   DEFAULT_THEME,
   dispatchThemeChange,
   readDomThemeSnapshot,
-  requestOpenCommandPalette,
   requestOpenToolbar,
   subscribeThemeChange,
   type CelestialTheme,
+  type EarthTimeTheme,
   type ToolbarThemeSnapshot,
 } from '@xc-wiki/toolbar-core';
-import { ROBOSTUDIO_APP_ID, SITE } from '@/site.config';
+import { SITE } from '@/site.config';
 import { createCelestialScene, type CelestialSceneHandle, type ProjectedNode } from './celestialScene';
 import './CelestialHero.css';
 
@@ -39,16 +39,22 @@ interface CelestialHeroProps {
   orbits: OrbitRouteItem[];
 }
 
+const COMPACT_TOUCH_QUERY = '(max-width: 768px), (hover: none) and (pointer: coarse)';
+
 export default function CelestialHero({ orbits }: CelestialHeroProps) {
   const [theme, setTheme] = useState<ToolbarThemeSnapshot>(DEFAULT_THEME);
   const [hovered, setHovered] = useState<number>(-1);
   const [sceneState, setSceneState] = useState<'booting' | 'live' | 'fallback'>('booting');
+  const [isCompactTouch, setIsCompactTouch] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<CelestialSceneHandle | null>(null);
   const nodeElsRef = useRef<Array<HTMLElement | null>>([]);
   const themeRef = useRef(theme);
   themeRef.current = theme;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
 
   // Sync with external theme toggles (e.g. SiteNav button or CommandPalette)
   useEffect(() => {
@@ -59,6 +65,16 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
       setTheme(next);
       sceneRef.current?.setTheme(next.celestial, next.themeVariant);
     });
+  }, []);
+
+  // Detect narrow/touch screens after hydration to keep SSR markup consistent
+  useEffect(() => {
+    const mq = window.matchMedia?.(COMPACT_TOUCH_QUERY);
+    if (!mq) return;
+    const sync = () => setIsCompactTouch(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
   }, []);
 
   const webglSession = usePageWebGL(sceneRef);
@@ -81,11 +97,14 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
       initialVariant: themeRef.current.themeVariant,
       orbitCount: orbits.length,
       onProject: (nodes: ProjectedNode[]) => {
+        if (window.matchMedia?.(COMPACT_TOUCH_QUERY).matches) return;
         nodes.forEach((pt, idx) => {
           const el = nodeElsRef.current[idx];
           if (!el) return;
           el.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`;
           el.style.opacity = pt.visible ? '1' : '0';
+          el.style.pointerEvents = pt.visible ? 'auto' : 'none';
+          el.tabIndex = pt.visible ? 0 : -1;
         });
       },
     });
@@ -99,7 +118,7 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
     setSceneState('live');
 
     const onVisibility = () => {
-      handle.setPaused(document.hidden);
+      handle.setPaused(document.hidden || pausedRef.current);
     };
     document.addEventListener('visibilitychange', onVisibility);
 
@@ -111,16 +130,34 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
   }, [orbits.length, webglSession]);
 
   useEffect(() => {
+    sceneRef.current?.setPaused(paused || document.hidden);
+  }, [paused]);
+
+  // Reset inline orbit transforms/tabIndex when entering compact touch card mode
+  useEffect(() => {
+    if (!isCompactTouch) return;
+    nodeElsRef.current.forEach((el) => {
+      if (!el) return;
+      el.style.transform = '';
+      el.style.opacity = '';
+      el.style.pointerEvents = '';
+      el.tabIndex = 0;
+    });
+  }, [isCompactTouch]);
+
+  useEffect(() => {
     sceneRef.current?.setHoverIndex(hovered);
   }, [hovered]);
 
-  const switchCelestial = useCallback((next: CelestialTheme) => {
+  const applyTheme = useCallback((next: CelestialTheme, earthTime?: EarthTimeTheme) => {
     const root = document.documentElement;
-    const earthTime = root.getAttribute('data-earth-time') === 'sunset' ? 'sunset' : 'dawn';
+    const nextTime = earthTime ?? (root.getAttribute('data-earth-time') === 'sunset' ? 'sunset' : 'dawn');
     root.classList.add('theme-switching');
     root.setAttribute('data-celestial', next);
+    root.setAttribute('data-earth-time', nextTime);
     try {
       localStorage.setItem('xc-celestial', next);
+      localStorage.setItem('xc-earth-time', nextTime);
     } catch {
       // ignore private browsing quota error
     }
@@ -128,7 +165,7 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
     if (meta) {
       meta.setAttribute(
         'content',
-        next === 'rigel' ? '#0B0F17' : earthTime === 'sunset' ? '#FBF7F0' : '#F8FAFC',
+        next === 'rigel' ? '#0B0F17' : nextTime === 'sunset' ? '#FBF7F0' : '#F8FAFC',
       );
     }
     const snapshot = readDomThemeSnapshot();
@@ -140,10 +177,16 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
 
   const info = SITE.celestials[theme.celestial];
   const isLive3D = webglSession !== null && sceneState === 'live';
+  const showFloatingOrbits = isLive3D && !isCompactTouch;
+  const stageModeClass = showFloatingOrbits
+    ? 'is-live'
+    : sceneState === 'booting' && !isCompactTouch
+      ? 'is-booting'
+      : 'is-flat';
 
   return (
     <section
-      className={`chero ${isLive3D ? 'is-live' : 'is-flat'}`}
+      className={`chero ${stageModeClass} ${isLive3D ? 'has-canvas' : ''} ${isCompactTouch ? 'is-touch-cards' : ''}`}
       aria-label="天体轨道主页"
     >
       {/* WebGL Canvas Host */}
@@ -151,13 +194,13 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
 
       {/* Suspended WebGL banner when XC-RoboStudio takes over GPU context on homepage */}
       {webglSession === null && (
-        <div className="chero-suspended">
+        <div className="chero-suspended" role="status">
           <span className="signal-dot" aria-hidden="true" />
           <span>首页 3D 天体已主动释放 WebGL 上下文，显存已让渡给当前工具工作台</span>
         </div>
       )}
 
-      {/* Floating Orbital Navigation Labels (follow projected 3D satellites when live; clean grid in fallback) */}
+      {/* Orbital Navigation Labels (follow projected 3D satellites on desktop; stationary cards on touch/fallback) */}
       <div className="chero-orbits" role="navigation" aria-label="轨道快捷入口">
         {orbits.map((item, idx) => {
           const isHot = hovered === idx;
@@ -192,7 +235,7 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
                 key={item.id}
                 type="button"
                 {...commonProps}
-                onClick={() => requestOpenToolbar({ appId: item.toolbarAppId, fullscreen: false })}
+                onClick={() => requestOpenToolbar({ appId: item.toolbarAppId })}
               >
                 {inner}
               </button>
@@ -207,7 +250,7 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
         })}
       </div>
 
-      {/* Bottom HUD: Dual-Celestial Switcher + Narrative Telemetry */}
+      {/* Bottom HUD: Celestial Narrative + Theme Switcher */}
       <div className="chero-hud">
         <div className="chero-meta">
           <div className="chero-telemetry">
@@ -223,7 +266,7 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
             <button
               type="button"
               className={`chero-cel-btn ${theme.celestial === 'earth' ? 'is-active' : ''}`}
-              onClick={() => switchCelestial('earth')}
+              onClick={() => applyTheme('earth')}
               aria-pressed={theme.celestial === 'earth'}
             >
               <span className="chero-dot is-earth" aria-hidden="true" />
@@ -233,7 +276,7 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
             <button
               type="button"
               className={`chero-cel-btn ${theme.celestial === 'rigel' ? 'is-active' : ''}`}
-              onClick={() => switchCelestial('rigel')}
+              onClick={() => applyTheme('rigel')}
               aria-pressed={theme.celestial === 'rigel'}
             >
               <span className="chero-dot is-rigel" aria-hidden="true" />
@@ -242,17 +285,37 @@ export default function CelestialHero({ orbits }: CelestialHeroProps) {
             </button>
           </div>
 
-          <div className="chero-quick">
-            <button type="button" className="chero-quick-btn" onClick={() => requestOpenCommandPalette()}>
-              <span>Ctrl+K 全局搜索 / 指令</span>
-            </button>
-            <button
-              type="button"
-              className="chero-quick-btn is-signal"
-              onClick={() => requestOpenToolbar({ appId: ROBOSTUDIO_APP_ID, fullscreen: false })}
-            >
-              <span>拉起 XC-RoboStudio 工作台</span>
-            </button>
+          <div className="chero-subcontrols">
+            {theme.celestial === 'earth' && (
+              <div className="chero-tone-group" role="group" aria-label="地球模式阅读色温">
+                <button
+                  type="button"
+                  className={`chero-tone-btn ${theme.earthTime === 'dawn' ? 'is-active' : ''}`}
+                  aria-pressed={theme.earthTime === 'dawn'}
+                  onClick={() => applyTheme('earth', 'dawn')}
+                >
+                  清晨 Dawn
+                </button>
+                <button
+                  type="button"
+                  className={`chero-tone-btn ${theme.earthTime === 'sunset' ? 'is-active' : ''}`}
+                  aria-pressed={theme.earthTime === 'sunset'}
+                  onClick={() => applyTheme('earth', 'sunset')}
+                >
+                  夕阳 Sunset
+                </button>
+              </div>
+            )}
+
+            {showFloatingOrbits && (
+              <button
+                type="button"
+                className="chero-tone-btn"
+                onClick={() => setPaused((p) => !p)}
+              >
+                {paused ? '继续旋转' : '暂停旋转'}
+              </button>
+            )}
           </div>
         </div>
       </div>

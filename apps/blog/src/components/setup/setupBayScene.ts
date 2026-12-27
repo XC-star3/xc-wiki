@@ -65,6 +65,8 @@ export interface SetupBaySceneHandle {
   closeBay: () => void;
   setHoverBay: (index: number) => void;
   setHotRegion: (region: string | null) => void;
+  nudgeRotation: (dYaw: number, dPitch?: number) => void;
+  skipAnimation: () => void;
   setTheme: (variant: ThemeVariant) => void;
   dispose: () => void;
 }
@@ -276,12 +278,13 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
   shuttleRoot.add(rightDoorPivot);
 
   // ── 2. PAYLOAD CRATES (3 cradles; empty cradles stay on standby for future equipment) ──
-  // Crate: 1.26 × 0.78 × 1.48, centre y = -0.05 → bottom -0.44 (above floor -0.47), top 0.34.
-  const CRATE_HALF_H = 0.39;
+  // Crate: 1.26 × 0.54 × 1.48, centre y = -0.17 → bottom -0.44 (above floor -0.47), top 0.10.
+  // Grapple fixture sits at y = 0.10..0.15, strictly below closed bay doors (hinge y = 0.18).
+  const CRATE_HALF_H = 0.27;
   const totalCradles = Math.max(3, items.length);
   const cradlePositions: THREE.Vector3[] = Array.from({ length: totalCradles }, (_, i) => {
     const span = 3.9;
-    return new THREE.Vector3(-span / 2 + (span * i) / (totalCradles - 1), -0.05, 0);
+    return new THREE.Vector3(-span / 2 + (span * i) / (totalCradles - 1), -0.17, 0);
   });
 
   for (let i = items.length; i < totalCradles; i++) {
@@ -294,16 +297,16 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
     const mat = track(new THREE.LineBasicMaterial({ color: palette.ink, transparent: true, opacity: 0.85 }));
     const group = new THREE.Group();
     group.position.copy(cradlePositions[i]);
-    addWireBox(group, 1.26, 0.78, 1.48, mat);
+    addWireBox(group, 1.26, 0.54, 1.48, mat);
     // Recessed side panels drawn on the hull faces (lines only, inside the hull envelope)
-    addWireBox(group, 1.0, 0.56, 1.48, mat, [0, 0, 0], [0, 0, 0], false);
+    addWireBox(group, 1.0, 0.36, 1.48, mat, [0, 0, 0], [0, 0, 0], false);
     // Trunnion pins sticking out of both long sides (z ±0.74..±0.84), well inboard of the stowed arm (z -0.98)
-    addWireCylinder(group, 0.05, 0.05, 0.1, 8, mat, [0.35, -0.12, 0.79], [Math.PI / 2, 0, 0]);
-    addWireCylinder(group, 0.05, 0.05, 0.1, 8, mat, [-0.35, -0.12, 0.79], [Math.PI / 2, 0, 0]);
-    addWireCylinder(group, 0.05, 0.05, 0.1, 8, mat, [0.35, -0.12, -0.79], [Math.PI / 2, 0, 0]);
-    addWireCylinder(group, 0.05, 0.05, 0.1, 8, mat, [-0.35, -0.12, -0.79], [Math.PI / 2, 0, 0]);
-    // Grapple fixture on the crate top (y 0.39..0.45) where the end-effector latches
-    addWireCylinder(group, 0.07, 0.07, 0.06, 10, mat, [0, CRATE_HALF_H + 0.03, 0]);
+    addWireCylinder(group, 0.05, 0.05, 0.1, 8, mat, [0.35, -0.06, 0.79], [Math.PI / 2, 0, 0]);
+    addWireCylinder(group, 0.05, 0.05, 0.1, 8, mat, [-0.35, -0.06, 0.79], [Math.PI / 2, 0, 0]);
+    addWireCylinder(group, 0.05, 0.05, 0.1, 8, mat, [0.35, -0.06, -0.79], [Math.PI / 2, 0, 0]);
+    addWireCylinder(group, 0.05, 0.05, 0.1, 8, mat, [-0.35, -0.06, -0.79], [Math.PI / 2, 0, 0]);
+    // Grapple fixture on the crate top (y 0.10..0.15) where the end-effector latches
+    addWireCylinder(group, 0.07, 0.07, 0.05, 10, mat, [0, CRATE_HALF_H + 0.025, 0]);
     shuttleRoot.add(group);
     return { group, mat, basePos: cradlePositions[i].clone() };
   });
@@ -315,8 +318,8 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
   const ARM_L2 = 2.65;
   const JOINT_R = 0.075;
   const WRIST_R = 0.065;
-  // End-effector latches onto the grapple fixture: wrist centre sits above fixture top (0.45) + radius
-  const GRAB_OFFSET = CRATE_HALF_H + 0.06 + WRIST_R + 0.02;
+  // End-effector latches onto the grapple fixture: wrist centre sits above fixture top + radius
+  const GRAB_OFFSET = CRATE_HALF_H + 0.05 + WRIST_R + 0.02;
   const HOVER_OFFSET = GRAB_OFFSET + 0.45;
 
   const STOW_POSE: ArmPose = { e: new THREE.Vector3(1, 0, 0), w: new THREE.Vector3(1, 0, 0) };
@@ -621,6 +624,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
   let pointerY = 0;
 
   let alive = true;
+  let fastForward = false;
   // Drive every transition from the scene's single render loop. Cancelling must
   // interrupt the awaiting choreography, not advance it to the next arm pose.
   const cancelled = Symbol('scene disposed');
@@ -635,7 +639,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
   function tween(ms: number, fn: (t: number) => void): Promise<void> {
     if (!alive) return Promise.reject(cancelled);
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || ms <= 0) {
+    if (reduce || fastForward || ms <= 0) {
       fn(1);
       return Promise.resolve();
     }
@@ -773,6 +777,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
 
     unfolded = true;
     busy = false;
+    fastForward = false;
     onPhaseChange?.({ selected, unfolded: true, busy: false });
     drainPending();
   }
@@ -841,6 +846,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
     await stowCurrentBay();
     if (!alive) return;
     busy = false;
+    fastForward = false;
     onPhaseChange?.({ selected: -1, unfolded: false, busy: false });
     drainPending();
   }
@@ -864,6 +870,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
     dragging = true;
     lastDragX = e.clientX;
     lastDragY = e.clientY;
+    container.setPointerCapture?.(e.pointerId);
   };
   const onPointerMove = (e: PointerEvent) => {
     const rect = container.getBoundingClientRect();
@@ -878,13 +885,21 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
       targetModelPitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, targetModelPitch + dy * 0.0065));
     }
   };
-  const onPointerUp = () => {
+  const onPointerUp = (e: PointerEvent) => {
+    dragging = false;
+    if (container.hasPointerCapture?.(e.pointerId)) {
+      container.releasePointerCapture?.(e.pointerId);
+    }
+  };
+  const cancelDrag = () => {
     dragging = false;
   };
 
   container.addEventListener('pointerdown', onPointerDown);
+  container.addEventListener('pointercancel', cancelDrag);
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('blur', cancelDrag);
 
   const resizeObserver = new ResizeObserver(() => {
     width = Math.max(container.clientWidth, 320);
@@ -919,15 +934,16 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
   let lastNow = performance.now();
   let simTime = 0;
 
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const animate = (now: number) => {
     if (!alive) return;
     rafId = requestAnimationFrame(animate);
     for (const transition of transitions) transition.step(now);
     const dt = Math.min(0.05, (now - lastNow) / 1000);
     lastNow = now;
-    simTime += dt;
+    if (!reduceMotion) simTime += dt;
 
-    const driftAmt = 1 - dimK;
+    const driftAmt = reduceMotion ? 0 : 1 - dimK;
     shuttleRoot.position.x = (1 - introK) * 4.5 + Math.sin(simTime * 0.45) * 0.08 * driftAmt;
     shuttleRoot.position.y = Math.cos(simTime * 0.38) * 0.07 * driftAmt;
     shuttleRoot.rotation.z = Math.sin(simTime * 0.28) * 0.015 * driftAmt;
@@ -949,7 +965,7 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
 
     applyArm();
 
-    if (unfolded && !dragging) targetModelYaw += dt * (hotRegion ? 0.05 : 0.22);
+    if (unfolded && !dragging && !reduceMotion) targetModelYaw += dt * (hotRegion ? 0.05 : 0.22);
     modelYaw += (targetModelYaw - modelYaw) * Math.min(1, dt * 8);
     modelPitch += (targetModelPitch - modelPitch) * Math.min(1, dt * 8);
     blueprintHost.rotation.y = modelYaw;
@@ -966,8 +982,8 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
       }
     }
 
-    const px = pointerX * (unfolded ? 0.14 : 0.36);
-    const py = pointerY * (unfolded ? 0.1 : 0.26);
+    const px = reduceMotion ? 0 : pointerX * (unfolded ? 0.14 : 0.36);
+    const py = reduceMotion ? 0 : pointerY * (unfolded ? 0.1 : 0.26);
     camera.position.set(camPos.x + px, camPos.y - py, camPos.z);
     camera.lookAt(camLook);
 
@@ -1023,6 +1039,18 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
     setHotRegion(region) {
       hotRegion = region;
     },
+    nudgeRotation(dYaw, dPitch = 0) {
+      if (!unfolded) return;
+      targetModelYaw += dYaw;
+      targetModelPitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, targetModelPitch + dPitch));
+    },
+    skipAnimation() {
+      if (!busy) return;
+      fastForward = true;
+      for (const transition of Array.from(transitions)) {
+        transition.step(Number.POSITIVE_INFINITY);
+      }
+    },
     setTheme(variant) {
       applyPaletteColors(variant);
     },
@@ -1035,8 +1063,10 @@ export function createSetupBayScene(options: SetupBaySceneOptions): SetupBayScen
       transitions.clear();
       resizeObserver.disconnect();
       container.removeEventListener('pointerdown', onPointerDown);
+      container.removeEventListener('pointercancel', cancelDrag);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('blur', cancelDrag);
       for (const item of disposables) item.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

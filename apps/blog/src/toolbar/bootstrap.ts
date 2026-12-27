@@ -5,21 +5,53 @@ type Request = { kind: 'tool'; detail?: OpenToolbarDetail } | { kind: 'palette';
 type Runtime = { mountToolbar(): Promise<ToolbarController> };
 
 /** Keep a single pending intent through both the dynamic import and React's first commit. */
-export function installToolbarBootstrap(error: HTMLElement, load: () => Promise<Runtime>) {
+export function installToolbarBootstrap(
+  error: HTMLElement,
+  load: () => Promise<Runtime>,
+  loadingEl?: HTMLElement,
+) {
   const events = new AbortController();
   const options = { signal: events.signal };
   const retry = error.querySelector<HTMLButtonElement>('[data-retry]')!;
   let runtime: Runtime | undefined;
   let controller: ToolbarController | undefined;
   let pending: Request | undefined;
+  let activeTrigger: HTMLElement | undefined;
+  let loadingTimer: number | undefined;
   let loading = false;
+
+  function clearLoadingFeedback() {
+    if (loadingTimer !== undefined) {
+      window.clearTimeout(loadingTimer);
+      loadingTimer = undefined;
+    }
+    if (loadingEl) loadingEl.hidden = true;
+    if (activeTrigger) {
+      activeTrigger.removeAttribute('aria-busy');
+      activeTrigger = undefined;
+    }
+  }
+
+  function beginLoadingFeedback(trigger?: HTMLElement) {
+    clearLoadingFeedback();
+    if (trigger) {
+      activeTrigger = trigger;
+      trigger.setAttribute('aria-busy', 'true');
+    }
+    if (loadingEl) {
+      loadingTimer = window.setTimeout(() => {
+        if (pending && loading) loadingEl.hidden = false;
+      }, 120);
+    }
+  }
 
   function cancel() {
     pending = undefined;
     error.hidden = true;
+    clearLoadingFeedback();
   }
 
-  async function open(request: Request) {
+  async function open(request: Request, trigger?: HTMLElement) {
     if (request.kind === 'palette' && request.toggle && pending?.kind === 'palette' && loading) {
       cancel();
       return;
@@ -29,6 +61,7 @@ export function installToolbarBootstrap(error: HTMLElement, load: () => Promise<
     if (loading) return;
     if (!controller) {
       loading = true;
+      beginLoadingFeedback(trigger);
       try {
         runtime ??= await load();
         if (!pending) return;
@@ -41,6 +74,7 @@ export function installToolbarBootstrap(error: HTMLElement, load: () => Promise<
         return;
       } finally {
         loading = false;
+        clearLoadingFeedback();
       }
     }
     const latest = pending;
@@ -66,8 +100,8 @@ export function installToolbarBootstrap(error: HTMLElement, load: () => Promise<
     const button = event.target.closest<HTMLElement>('[data-cmdk-trigger], [data-toolbar-trigger]');
     if (!button) return;
     event.preventDefault();
-    if (button.hasAttribute('data-cmdk-trigger')) void open({ kind: 'palette' });
-    else void open({ kind: 'tool', detail: { appId: button.dataset.toolbarTrigger || undefined } });
+    if (button.hasAttribute('data-cmdk-trigger')) void open({ kind: 'palette' }, button);
+    else void open({ kind: 'tool', detail: { appId: button.dataset.toolbarTrigger || undefined } }, button);
   }, options);
 
   window.addEventListener('keydown', event => {

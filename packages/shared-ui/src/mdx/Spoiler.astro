@@ -44,9 +44,10 @@ const id = `spoiler-${Math.random().toString(36).slice(2, 9)}`;
     background: var(--wash);
     user-select: text;
     cursor: text;
+    pointer-events: none;
   }
   .mdx-spoiler-toggle:focus-visible + .mdx-spoiler {
-    outline: 1px solid var(--signal);
+    outline: 2px solid var(--signal);
     outline-offset: 2px;
   }
 </style>

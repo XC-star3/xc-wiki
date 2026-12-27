@@ -69,7 +69,10 @@ const group = `ctab-${Math.random().toString(36).slice(2, 9)}`;
     overflow-x: auto;
   }
   .mdx-ct-label {
-    padding: var(--space-2-5) var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: var(--space-2) var(--space-3);
     font-family: var(--mono-font);
     font-size: var(--fs-11);
     letter-spacing: var(--ls-8);
@@ -111,6 +114,17 @@ const group = `ctab-${Math.random().toString(36).slice(2, 9)}`;
   .mdx-ct-r5:checked ~ .mdx-ct-header .mdx-ct-l5 {
     color: var(--ink);
     border-bottom-color: var(--signal);
+  }
+  /* Pure CSS focus-visible proxy for hidden radio tab inputs */
+  .mdx-ct-r0:focus-visible ~ .mdx-ct-header .mdx-ct-l0,
+  .mdx-ct-r1:focus-visible ~ .mdx-ct-header .mdx-ct-l1,
+  .mdx-ct-r2:focus-visible ~ .mdx-ct-header .mdx-ct-l2,
+  .mdx-ct-r3:focus-visible ~ .mdx-ct-header .mdx-ct-l3,
+  .mdx-ct-r4:focus-visible ~ .mdx-ct-header .mdx-ct-l4,
+  .mdx-ct-r5:focus-visible ~ .mdx-ct-header .mdx-ct-l5 {
+    outline: 2px solid var(--signal);
+    outline-offset: -2px;
+    color: var(--ink);
   }
   .mdx-ct-r0:checked ~ .mdx-ct-panels .mdx-ct-p0,
   .mdx-ct-r1:checked ~ .mdx-ct-panels .mdx-ct-p1,

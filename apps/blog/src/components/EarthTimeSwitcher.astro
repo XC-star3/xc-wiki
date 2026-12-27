@@ -27,6 +27,7 @@
         b.classList.toggle('is-active', active);
       });
     }
+    window.addEventListener('blog:theme-change', sync);
     btns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var next = btn.getAttribute('data-set-earth-time') === 'sunset' ? 'sunset' : 'dawn';
@@ -73,7 +74,7 @@
   .ets-label {
     font-size: var(--fs-10);
     letter-spacing: var(--ls-12);
-    color: var(--ink-subtle);
+    color: var(--ink-muted);
     padding-right: var(--space-1-5);
     border-right: 1px solid var(--line);
   }
@@ -81,10 +82,17 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 2px 6px;
+    min-height: 28px;
+    padding: 4px 8px;
     color: var(--ink-muted);
     cursor: pointer;
     transition: color var(--dur-150) ease, background-color var(--dur-150) ease;
+  }
+  @media (pointer: coarse) {
+    .ets-btn {
+      min-height: 36px;
+      padding: 6px 10px;
+    }
   }
   .ets-btn:hover {
     color: var(--ink);

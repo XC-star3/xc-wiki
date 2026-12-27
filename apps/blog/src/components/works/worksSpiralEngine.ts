@@ -607,7 +607,7 @@ export function createWorksSpiral(bodies: PlanetBody[]) {
 
     // Flowing cosmic dust along the spiral
     for (const p of flow) {
-      p.th += dt * (0.12 + 0.1 * p.j);
+      if (dt > 0) p.th += dt * (0.12 + 0.1 * p.j);
       if (p.th > tLast + AHEAD) p.th = Math.random() * 0.35;
       if (p.th > reach + 0.35) continue;
       const [x, y] = P(p.th, p.off * 8);
@@ -653,7 +653,7 @@ export function createWorksSpiral(bodies: PlanetBody[]) {
       const appear = Math.min(1, Math.max(0, (reach - i * STEP) / 0.55 + 1));
       const on = i === active;
       const lit = on || (active < 0 && i === newest && grow >= 1);
-      open[i] += ((on ? 1 : 0) - open[i]) * Math.min(1, dt * 7.5);
+      open[i] = dt < 0 ? (on ? 1 : 0) : open[i] + ((on ? 1 : 0) - open[i]) * Math.min(1, dt * 7.5);
       const k = open[i] * open[i] * (3 - 2 * open[i]);
       const rc = glyphRadius(b, unit);
       const spin = t * b.spinSpeed * 2.2 + i;

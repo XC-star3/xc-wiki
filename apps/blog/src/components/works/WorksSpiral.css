@@ -62,6 +62,7 @@
 }
 
 .wk-mode-btn {
+  min-height: 34px;
   padding: 6px 12px;
   border: 1px solid var(--line);
   background: var(--veil-2);
@@ -79,6 +80,11 @@
 }
 
 .wk-spiral {
+  position: absolute;
+  inset: 0;
+}
+
+.wk-canvas-stage {
   position: absolute;
   inset: 0;
 }
@@ -190,7 +196,7 @@
   font-family: var(--mono-font);
   font-size: var(--fs-10);
   letter-spacing: var(--ls-12);
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
   pointer-events: none;
 }
 
@@ -222,6 +228,30 @@
 .wk-ins-stars {
   margin-left: auto;
   color: var(--signal);
+}
+
+.wk-ins-nav {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.wk-ins-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  border: 1px solid var(--line);
+  font-family: var(--mono-font);
+  font-size: var(--fs-11);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: border-color var(--dur-150) ease, color var(--dur-150) ease;
+}
+
+.wk-ins-arrow:hover {
+  border-color: var(--signal);
+  color: var(--ink);
 }
 
 .wk-ins-name {
@@ -265,7 +295,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
+  min-height: 32px;
+  padding: 5px 12px;
   border: 1px solid var(--line);
   font-family: var(--mono-font);
   font-size: var(--fs-11);
@@ -334,13 +365,45 @@
   flex: 1;
 }
 
+@media (pointer: coarse) {
+  .wk-mode-btn,
+  .wk-ins-btn,
+  .wk-ins-arrow {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 8px 14px;
+  }
+  .wk-ins-arrow {
+    padding: 0;
+  }
+}
+
 @media (max-width: 780px) {
+  .wk-stage {
+    overflow: visible;
+  }
+  .wk-spiral {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4) 1rem var(--page-bottom);
+  }
+  .wk-canvas-stage {
+    position: relative;
+    inset: auto;
+    height: 54svh;
+    min-height: 340px;
+    border: 1px solid var(--line);
+    background: var(--wash);
+    overflow: hidden;
+  }
   .wk-legend {
     display: none;
   }
   .wk-inspector {
-    left: 1rem;
-    right: 1rem;
+    position: static;
     width: auto;
   }
 }

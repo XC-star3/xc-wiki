@@ -40,10 +40,10 @@ const works: WorkItemData[] = rawWorks.map((entry) => ({
 
   <!-- Semantic index for Pagefind & screen readers without altering the 100svh 3D stage -->
   <div class="sr-only" data-pagefind-body>
-    <h1>作品 Works</h1>
+    <h2>作品索引 Works</h2>
     {works.map((w) => (
       <article>
-        <h2>{w.name}</h2>
+        <h3>{w.name}</h3>
         <p>{w.tagline}</p>
         <p>{w.description}</p>
         <p>{w.stack.join(' ')}</p>

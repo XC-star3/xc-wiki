@@ -8,10 +8,11 @@ import { SITE } from '@/site.config';
     <div class="nf-box">
       <div class="nf-code">SIGNAL LOST // 404</div>
       <h1>此坐标暂无天体记录</h1>
-      <p>请求的页面不存在或已迁移至新轨道。你可以返回主页，或按 <code>Ctrl+K</code> 搜索全站手记与工具。</p>
+      <p>请求的页面不存在或已迁移至新轨道。你可以返回主页，或打开全站搜索查找手记与工具。</p>
       <div class="nf-actions">
         <a href="/" class="nf-btn is-primary">返回主页轨道</a>
         <a href="/notes" class="nf-btn">浏览全部手记</a>
+        <button type="button" class="nf-btn" data-cmdk-trigger>打开全站搜索</button>
       </div>
     </div>
   </div>
@@ -56,11 +57,15 @@ import { SITE } from '@/site.config';
     margin-top: var(--space-6);
   }
   .nf-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
     padding: 6px 14px;
     border: 1px solid var(--line);
     font-family: var(--mono-font);
     font-size: var(--fs-12);
     color: var(--ink-muted);
+    cursor: pointer;
   }
   .nf-btn:hover {
     border-color: var(--line-strong);

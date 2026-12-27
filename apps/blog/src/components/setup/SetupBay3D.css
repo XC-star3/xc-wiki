@@ -68,6 +68,7 @@
 }
 
 .su3d-btn {
+  min-height: 32px;
   padding: 6px 12px;
   border: 1px solid var(--line);
   background: var(--veil-2);
@@ -103,6 +104,10 @@
   cursor: grab;
 }
 
+.su3d.is-unfolded .su3d-canvas-host {
+  touch-action: none;
+}
+
 .su3d-canvas-host:active {
   cursor: grabbing;
 }
@@ -122,6 +127,35 @@
   font-family: var(--mono-font);
   font-size: var(--fs-12);
   color: var(--ink-muted);
+}
+
+.su3d-busy {
+  position: absolute;
+  left: 50%;
+  bottom: 5.75rem;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--veil-3);
+  font-family: var(--mono-font);
+  font-size: var(--fs-11);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.su3d-skip-btn {
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--signal);
+  background: var(--signal-wash);
+  font-family: var(--mono-font);
+  font-size: var(--fs-11);
+  color: var(--ink);
+  cursor: pointer;
 }
 
 /* Projected Crate Tags */
@@ -270,10 +304,12 @@
 }
 
 .su3d-pager button {
-  padding: 2px 7px;
+  min-height: 28px;
+  min-width: 28px;
+  padding: 3px 8px;
   border: 1px solid var(--line);
   font-family: var(--mono-font);
-  font-size: var(--fs-10);
+  font-size: var(--fs-11);
   color: var(--ink-muted);
   cursor: pointer;
 }
@@ -392,23 +428,31 @@
 }
 
 /* Bottom Payload Bay Selector Dock */
-.su3d-dock {
+.su3d-dock-wrap {
   position: absolute;
   left: 50%;
   bottom: clamp(1rem, 2.5vw, 1.75rem);
   transform: translateX(-50%);
   z-index: 5;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1-5);
+  max-width: calc(100vw - 2rem);
+}
+
+.su3d-dock {
+  display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2);
-  max-width: calc(100vw - 2rem);
 }
 
 .su3d-dock-btn {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: 34px;
   padding: 6px 12px;
   border: 1px solid var(--line);
   background: var(--veil-2);
@@ -417,6 +461,15 @@
   color: var(--ink-muted);
   cursor: pointer;
   transition: border-color var(--dur-200) ease, color var(--dur-200) ease, background-color var(--dur-200) ease;
+}
+
+@media (pointer: coarse) {
+  .su3d-btn,
+  .su3d-dock-btn,
+  .su3d-pager button {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
 }
 
 .su3d-dock-no {
@@ -437,14 +490,11 @@
 }
 
 .su3d-dock-standby {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 12px;
-  border: 1px dashed var(--line);
-  background: var(--veil-1);
+  margin: 0;
   font-family: var(--mono-font);
   font-size: var(--fs-11);
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
+  text-shadow: 0 0 8px var(--ground);
 }
 
 /* Static List Fallback Mode */
@@ -494,7 +544,7 @@
   .su3d-panel.is-open {
     transform: translateY(0);
   }
-  .su3d.is-unfolded .su3d-dock {
+  .su3d.is-unfolded .su3d-dock-wrap {
     display: none;
   }
 }

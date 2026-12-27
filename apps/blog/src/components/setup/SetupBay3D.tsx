@@ -103,6 +103,7 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
           el.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0)`;
           el.style.opacity = pt.visible ? '1' : '0';
           el.style.pointerEvents = pt.visible ? 'auto' : 'none';
+          el.tabIndex = pt.visible ? 0 : -1;
         });
         callouts.forEach((c, idx) => {
           const el = calloutRefs.current[idx];
@@ -110,6 +111,7 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
           el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0)`;
           el.style.opacity = c.visible ? '1' : '0';
           el.style.pointerEvents = c.visible ? 'auto' : 'none';
+          el.tabIndex = c.visible ? 0 : -1;
         });
       },
     });
@@ -160,7 +162,7 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
             <span className="su3d-latin">SETUP // 3D PAYLOAD BAY</span>
           </div>
           <p className="su3d-sub">
-            点击货舱载荷箱，由机械臂抓取举起并扫描展开为可旋转 3D 工程线框蓝图；悬停右侧 BOM 零件表可联动高亮对应子系统。
+            点击货舱载荷箱，由机械臂抓取举起并展开可旋转 3D 工程线框蓝图；点选或悬停 BOM 零件表可联动高亮对应子系统。
           </p>
         </div>
 
@@ -187,9 +189,19 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
           <div ref={stageRef} className="su3d-canvas-host" />
 
           {webglSession === null && (
-            <div className="su3d-suspended">
+            <div className="su3d-suspended" role="status">
               <span className="signal-dot" aria-hidden="true" />
               <span>3D 货舱已让渡 WebGL 上下文给当前工具工作台，关闭工作台后自动恢复</span>
+            </div>
+          )}
+
+          {busy && (
+            <div className="su3d-busy" role="status" aria-live="polite">
+              <span className="signal-dot" aria-hidden="true" />
+              <span>机械臂调度中…</span>
+              <button type="button" className="su3d-skip-btn" onClick={() => sceneRef.current?.skipAnimation()}>
+                跳过动画
+              </button>
             </div>
           )}
 
@@ -218,17 +230,21 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
 
           {/* Projected 3D Subsystem Callout Pins (Unfolded Blueprint mode) */}
           {activeSheet && (
-            <div className="su3d-callouts" aria-hidden="true">
+            <div className="su3d-callouts" role="group" aria-label="子系统标注点">
               {activeSheet.specs.map((sp, idx) => (
                 <button
                   key={sp.partNo}
                   type="button"
                   className={`su3d-pin ${hotRegion === sp.region ? 'is-hot' : ''}`}
+                  aria-label={`${sp.partNo} ${sp.name}`}
+                  aria-pressed={hotRegion === sp.region}
                   ref={(el) => {
                     calloutRefs.current[idx] = el;
                   }}
                   onMouseEnter={() => setHotRegion(sp.region)}
                   onMouseLeave={() => setHotRegion(null)}
+                  onFocus={() => setHotRegion(sp.region)}
+                  onBlur={() => setHotRegion(null)}
                   onClick={() => setHotRegion((cur) => (cur === sp.region ? null : sp.region))}
                 >
                   {sp.partNo}
@@ -242,25 +258,41 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
             {activeSheet && (
               <>
                 <div className="su3d-panel-top">
-                  <span className="su3d-panel-hint">拖拽左侧画布旋转 3D 线框模型</span>
-                  {sheets.length > 1 && (
-                    <div className="su3d-pager">
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => sceneRef.current?.selectBay((selected - 1 + sheets.length) % sheets.length)}
-                      >
-                        ← 上一舱
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => sceneRef.current?.selectBay((selected + 1) % sheets.length)}
-                      >
-                        下一舱 →
-                      </button>
-                    </div>
-                  )}
+                  <span className="su3d-panel-hint">拖拽画布或点按钮旋转 3D 模型</span>
+                  <div className="su3d-pager">
+                    <button
+                      type="button"
+                      aria-label="向左旋转 3D 模型"
+                      onClick={() => sceneRef.current?.nudgeRotation(-0.45, 0)}
+                    >
+                      ↺
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="向右旋转 3D 模型"
+                      onClick={() => sceneRef.current?.nudgeRotation(0.45, 0)}
+                    >
+                      ↻
+                    </button>
+                    {sheets.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => sceneRef.current?.selectBay((selected - 1 + sheets.length) % sheets.length)}
+                        >
+                          ← 上一舱
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => sceneRef.current?.selectBay((selected + 1) % sheets.length)}
+                        >
+                          下一舱 →
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 <div className="su3d-bom-head">
@@ -274,6 +306,7 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
                       <button
                         type="button"
                         className={`su3d-bom-row ${hotRegion === item.region ? 'is-hot' : ''}`}
+                        aria-pressed={hotRegion === item.region}
                         onMouseEnter={() => setHotRegion(item.region)}
                         onMouseLeave={() => setHotRegion(null)}
                         onFocus={() => setHotRegion(item.region)}
@@ -306,25 +339,28 @@ export default function SetupBay3D({ sheets }: SetupBay3DProps) {
           </aside>
 
           {/* Bottom quick bay selector dock */}
-          <div className="su3d-dock" role="group" aria-label="快捷选择载荷舱">
-            {sheets.map((s, idx) => (
-              <button
-                key={s.id}
-                type="button"
-                className={`su3d-dock-btn ${selected === idx ? 'is-active' : ''}`}
-                disabled={busy}
-                onClick={() => (selected === idx ? sceneRef.current?.closeBay() : sceneRef.current?.selectBay(idx))}
-                onMouseEnter={() => sceneRef.current?.setHoverBay(idx)}
-                onMouseLeave={() => sceneRef.current?.setHoverBay(-1)}
-              >
-                <span className="su3d-dock-no">{pad2(s.bayNo)}</span>
-                <span>{s.title}</span>
-              </button>
-            ))}
+          <div className="su3d-dock-wrap">
+            <div className="su3d-dock" role="group" aria-label="快捷选择载荷舱">
+              {sheets.map((s, idx) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`su3d-dock-btn ${selected === idx ? 'is-active' : ''}`}
+                  aria-pressed={selected === idx}
+                  disabled={busy}
+                  onClick={() => (selected === idx ? sceneRef.current?.closeBay() : sceneRef.current?.selectBay(idx))}
+                  onMouseEnter={() => sceneRef.current?.setHoverBay(idx)}
+                  onMouseLeave={() => sceneRef.current?.setHoverBay(-1)}
+                >
+                  <span className="su3d-dock-no">{pad2(s.bayNo)}</span>
+                  <span>{s.title}</span>
+                </button>
+              ))}
+            </div>
             {sheets.length < 3 && (
-              <span className="su3d-dock-standby">
-                0{sheets.length + 1}–03 货舱待机（后续添置设备）
-              </span>
+              <p className="su3d-dock-standby">
+                0{sheets.length + 1}–03 货舱待机，后续添置设备
+              </p>
             )}
           </div>
         </div>

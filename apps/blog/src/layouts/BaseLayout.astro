@@ -87,8 +87,9 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE.url).toStrin
     </script>
   </head>
   <body class:list={[fullViewport && 'is-full-viewport']}>
+    <a href="#main-content" class="skip-link">跳至正文</a>
     <SiteNav activeNav={activeNav} />
-    <main class:list={['site-main', fullViewport && 'is-full-viewport']}>
+    <main id="main-content" tabindex="-1" class:list={['site-main', fullViewport && 'is-full-viewport']}>
       <slot />
     </main>
     {!hideFooter && <SiteFooter />}

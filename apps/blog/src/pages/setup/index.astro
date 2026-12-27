@@ -29,10 +29,10 @@ const sheets: SetupBaySheetData[] = rawSheets.map((s) => ({
 
   <!-- Semantic index for Pagefind & screen readers without affecting the 100svh 3D Payload Bay -->
   <div class="sr-only" data-pagefind-body>
-    <h1>工程装备 Setup</h1>
+    <h2>工程装备索引 Setup</h2>
     {sheets.map((s) => (
       <section>
-        <h2>{s.code} {s.title}</h2>
+        <h3>{s.code} {s.title}</h3>
         <p>{s.lede}</p>
         <ul>
           {s.specs.map((sp) => (

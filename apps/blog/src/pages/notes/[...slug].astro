@@ -65,6 +65,19 @@ const fmtFull = (d: Date) =>
         )}
       </header>
 
+      {tocHeadings.length > 0 && (
+        <details class="article-toc-mobile" data-pagefind-ignore>
+          <summary>文章目录（{tocHeadings.length} 节）</summary>
+          <ol class="toc-list">
+            {tocHeadings.map((h) => (
+              <li class:list={[h.depth === 3 && 'is-sub']}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+
       <div class="prose-editorial">
         <Content />
       </div>
@@ -126,6 +139,63 @@ const fmtFull = (d: Date) =>
   })();
 </script>
 
+<!-- Lightweight reading enhancements: active TOC highlighting + copy-code buttons -->
+<script is:inline>
+  (function () {
+    // 1. Copy button on fenced code blocks & CodeTabs panels
+    var pres = document.querySelectorAll('.prose-editorial pre.astro-code, .mdx-codetabs .mdx-ct-panel pre');
+    pres.forEach(function (pre) {
+      if (pre.querySelector('.code-copy-btn')) return;
+      pre.style.position = 'relative';
+      pre.style.paddingRight = '4.5rem';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy-btn';
+      btn.textContent = '复制';
+      btn.setAttribute('aria-label', '复制代码');
+      btn.addEventListener('click', function () {
+        var code = pre.querySelector('code');
+        var text = (code ? code.textContent : pre.textContent) || '';
+        if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = '已复制';
+          window.setTimeout(function () {
+            btn.textContent = '复制';
+          }, 1800);
+        }).catch(function () {});
+      });
+      pre.appendChild(btn);
+    });
+
+    // 2. Highlight active section in desktop sticky TOC
+    var tocLinks = Array.from(document.querySelectorAll('.article-toc .toc-list a'));
+    if (!tocLinks.length || typeof IntersectionObserver === 'undefined') return;
+    var byId = new Map();
+    tocLinks.forEach(function (a) {
+      var id = (a.getAttribute('href') || '').slice(1);
+      if (id) byId.set(decodeURIComponent(id), a);
+    });
+    var headings = Array.from(document.querySelectorAll('.prose-editorial h2[id], .prose-editorial h3[id]'));
+    if (!headings.length) return;
+    var setCurrent = function (id) {
+      tocLinks.forEach(function (a) {
+        a.classList.remove('is-current');
+        a.removeAttribute('aria-current');
+      });
+      var hit = byId.get(id);
+      if (hit) {
+        hit.classList.add('is-current');
+        hit.setAttribute('aria-current', 'location');
+      }
+    };
+    var io = new IntersectionObserver(function (entries) {
+      var visible = entries.filter(function (e) { return e.isIntersecting; });
+      if (visible.length > 0) setCurrent(visible[0].target.id);
+    }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+    headings.forEach(function (h) { io.observe(h); });
+  })();
+</script>
+
 <style>
   .article-shell {
     width: 100%;
@@ -148,6 +218,10 @@ const fmtFull = (d: Date) =>
   }
 
   .article-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 2px 4px;
     font-family: var(--mono-font);
     font-size: var(--fs-12);
     color: var(--ink-muted);
@@ -180,6 +254,7 @@ const fmtFull = (d: Date) =>
     font-weight: 600;
     line-height: 1.25;
     color: var(--ink);
+    text-wrap: balance;
   }
 
   .article-summary {
@@ -194,11 +269,16 @@ const fmtFull = (d: Date) =>
   .article-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2-5);
+    gap: var(--space-2);
     margin-top: var(--space-4);
     font-family: var(--mono-font);
     font-size: var(--fs-11);
-    color: var(--signal);
+    color: var(--ink-muted);
+  }
+  .article-tags span {
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    background: var(--wash);
   }
 
   .prev-next {
@@ -266,11 +346,66 @@ const fmtFull = (d: Date) =>
     padding-left: var(--space-3);
   }
   .toc-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
     color: var(--ink-muted);
     transition: color var(--dur-150) ease;
   }
-  .toc-list a:hover {
+  .toc-list a:hover,
+  .toc-list a.is-current {
     color: var(--signal);
+  }
+  .toc-list a.is-current {
+    font-weight: 600;
+  }
+
+  .article-toc-mobile {
+    display: none;
+    margin-bottom: var(--space-6);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--line);
+    background: var(--wash);
+  }
+  .article-toc-mobile summary {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-family: var(--mono-font);
+    font-size: var(--fs-12);
+    letter-spacing: var(--ls-8);
+    color: var(--ink);
+  }
+  .article-toc-mobile .toc-list {
+    margin-top: var(--space-2);
+  }
+
+  :global(.code-copy-btn) {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    min-height: 28px;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    background: var(--veil-3);
+    font-family: var(--mono-font);
+    font-size: var(--fs-11);
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: border-color var(--dur-150) ease, color var(--dur-150) ease;
+  }
+  :global(.code-copy-btn:hover) {
+    border-color: var(--signal);
+    color: var(--ink);
+  }
+
+  @media (pointer: coarse) {
+    .article-back,
+    .toc-list a,
+    :global(.code-copy-btn) {
+      min-height: 36px;
+    }
   }
 
   @media (max-width: 980px) {
@@ -279,6 +414,9 @@ const fmtFull = (d: Date) =>
     }
     .article-toc {
       display: none;
+    }
+    .article-toc-mobile {
+      display: block;
     }
   }
   @media (max-width: 640px) {
