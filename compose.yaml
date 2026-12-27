@@ -17,7 +17,7 @@ services:
       target: web
       args:
         SITE_URL: ${SITE_URL:-https://xc.wiki}
-        PUBLIC_ICP_NUMBER: ${PUBLIC_ICP_NUMBER:-}
+        PUBLIC_ICP_NUMBER: ${PUBLIC_ICP_NUMBER:-琼ICP备2026017847号-1}
         PUBLIC_GISCUS_REPO: ${PUBLIC_GISCUS_REPO:-}
         PUBLIC_GISCUS_REPO_ID: ${PUBLIC_GISCUS_REPO_ID:-}
         PUBLIC_GISCUS_CATEGORY: ${PUBLIC_GISCUS_CATEGORY:-Announcements}

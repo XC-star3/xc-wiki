@@ -1,7 +1,7 @@
 ---
 import { SITE } from '@/site.config';
 const year = new Date().getFullYear();
-const icp = import.meta.env.PUBLIC_ICP_NUMBER?.trim();
+const icp = import.meta.env.PUBLIC_ICP_NUMBER?.trim() || SITE.icpNumber;
 ---
 
 <footer class="sfoot" data-pagefind-ignore>

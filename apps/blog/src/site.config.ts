@@ -6,6 +6,7 @@ export const SITE = {
   description: '工程手记、机器人系统、开源作品与按需加载的跨端工作台。使用 Astro 7.4 构建，由 Caddy 托管。',
   author: 'XC',
   url: 'https://xc.wiki',
+  icpNumber: '琼ICP备2026017847号-1',
   repoUrl: 'https://github.com/XC-star3/xc-wiki',
   upstreamCreditUrl: 'https://github.com/Koimsurai/sora-to-ki',
   license: 'AGPL-3.0',

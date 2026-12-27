@@ -30,7 +30,7 @@ docker compose ps
 | Variable | `ACR_NAMESPACE` | 两个仓库共用的命名空间 |
 | Secret | `ACR_USERNAME`、`ACR_PASSWORD` | 有权推送上述两个镜像的 ACR 登录凭据 |
 | Variable | `SITE_URL` | 默认 `https://xc.wiki`，用于规范链接、站点地图、RSS 和 llms.txt |
-| Variable | `PUBLIC_ICP_NUMBER` | 实际网站备案号，含网站序号。留空时页脚隐藏该链接 |
+| Variable | `PUBLIC_ICP_NUMBER` | 默认 `琼ICP备2026017847号-1`，如需覆盖可填写新的网站备案号（含网站序号） |
 | Variable | `PUBLIC_GISCUS_REPO`、`PUBLIC_GISCUS_REPO_ID`、`PUBLIC_GISCUS_CATEGORY`、`PUBLIC_GISCUS_CATEGORY_ID` | 可选，来自 [Giscus](https://giscus.app/)，默认分类 Announcements |
 
 公开参数在构建时写入静态站。使用 ACR 时修改 GitHub Variables 后重新构建并拉取 web 镜像。使用本地构建时在仓库根目录的 `.env` 中配置后执行 `docker compose up -d --build --wait`。预构建镜像不会读取 ECS 上后改的公开参数。请在正式发布前填写实际备案号，并检查页脚的[工信部链接](https://beian.miit.gov.cn/)。

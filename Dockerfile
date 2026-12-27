@@ -12,7 +12,7 @@ RUN cd vendor/robostudio && sha256sum --check SHA256SUMS && cd ../.. && pnpm ins
 COPY packages/ packages/
 COPY apps/blog/ apps/blog/
 ARG SITE_URL=https://xc.wiki
-ARG PUBLIC_ICP_NUMBER
+ARG PUBLIC_ICP_NUMBER=琼ICP备2026017847号-1
 ARG PUBLIC_GISCUS_REPO
 ARG PUBLIC_GISCUS_REPO_ID
 ARG PUBLIC_GISCUS_CATEGORY=Announcements

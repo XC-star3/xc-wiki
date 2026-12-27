@@ -10,6 +10,8 @@ async function check(path, expected, options) {
 
 const home = await (await check('/', 200)).text();
 assert.match(home, /XC.WIKI/);
+assert.match(home, /https:\/\/beian\.miit\.gov\.cn\//);
+assert.match(home, /琼ICP备2026017847号-1/);
 const asset = home.match(/\/_astro\/[^"' ]+?\.[\w-]{8,}\.css/)?.[0];
 assert.ok(asset);
 const css = await check(asset, 200, { headers: { 'accept-encoding': 'gzip' } });
